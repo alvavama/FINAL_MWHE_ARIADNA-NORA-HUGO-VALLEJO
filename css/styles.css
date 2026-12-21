@@ -91,6 +91,18 @@
     background: linear-gradient(180deg, rgb(136 182 237 / .68), rgb(118 170 216 / .72) 68%, rgb(191 234 255 / .76));
     box-shadow: inset 0 2.7px 4.5px #e2f1ff9e, inset 0 -2.7px 5.4px #e1f7ffeb, 0 2.7px 3.6px #305d9954;
   }
+  /* CTA del menú: azul sólido para distinguirlo del enlace activo */
+  .menu__link--cta,
+  .menu__link--cta[aria-current="true"] {
+    justify-content: center;
+    width: 100%;
+    background: var(--color-azul-scroll);
+    color: #fff;
+    font-weight: 500;
+    box-shadow: 0 4px 10px rgb(10 129 255 / .3);
+  }
+  .menu__link--cta:hover { background: #0a6fe0; transform: translateY(-1px); }
+  .menu__link--cta[aria-current="true"] { box-shadow: 0 0 0 3px rgb(10 129 255 / .3); }
 
   /* ---------- botón "liquid glass" (CTA píldora) ---------- */
   .glass {

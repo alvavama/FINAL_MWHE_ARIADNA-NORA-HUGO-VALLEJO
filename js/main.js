@@ -71,12 +71,10 @@ menuBoton.addEventListener("click", () => {
   menuLista.classList.toggle("flex", !abierto);
 });
 
-let hayResultado = false;
 $$('a[href^="#"]').forEach((a) => {
   a.addEventListener("click", (e) => {
-    let id = a.getAttribute("href");
+    const id = a.getAttribute("href");
     if (id.length < 2) return;
-    if (a.hasAttribute("data-requiere-resultado") && !hayResultado) id = "#cuestionario";
     const destino = $(id);
     if (!destino || destino.hidden) return;
     e.preventDefault();
@@ -86,7 +84,7 @@ $$('a[href^="#"]').forEach((a) => {
 });
 
 function marcarMenu(clave) {
-  const mapa = { inicio: "#inicio", contexto: "#contexto", datos: "#datos", cuestionario: "#cuestionario", resultado: "#resultado", creditos: "#creditos" };
+  const mapa = { inicio: "#inicio", contexto: "#contexto", datos: "#datos", cuestionario: "#cuestionario", resultado: "#cuestionario", creditos: "#creditos" };
   $$(".menu__link[href]").forEach((l) => l.setAttribute("aria-current", String(l.getAttribute("href") === mapa[clave])));
 }
 function vigilarSecciones() {
@@ -344,7 +342,6 @@ function empezarCarga() {
    8. Desenlace: pinta el resultado y sus animaciones
    --------------------------------------------------------- */
 function mostrarResultado(r) {
-  hayResultado = true;
   const secciones = ["#resultado", "#mundo", "#piernas", "#mapa"].map((s) => $(s));
   secciones.forEach((s) => (s.hidden = false));
 
