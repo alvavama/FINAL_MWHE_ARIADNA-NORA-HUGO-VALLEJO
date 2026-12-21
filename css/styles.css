@@ -5,6 +5,9 @@
    ========================================================= */
 
 @layer base {
+  /* Títulos con Inter Tight (token --font-titulo del @theme) */
+  h1, h2, h3, .titular, .text-display, .km-gigante { font-family: var(--font-titulo); }
+
   :root {
     /* cursores pixel estilo 2000s */
     --cursor-flecha: url("../assets/cursor/flecha.svg") 1 1;
