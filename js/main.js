@@ -282,10 +282,10 @@ function calcular(r) {
 }
 
 function nivel(X) {
-  if (X < 50) return ["Scroller de domingo", "Lo tuyo es un paseo."];
-  if (X < 250) return ["Scroller de fondo", "Constancia no te falta."];
-  if (X < 1000) return ["Maratoniano del feed", "Tu pulgar tiene más kilómetros que tus zapatillas."];
-  return ["Leyenda del infinite scroll", "Lo de «solo un vídeo más» ya no cuela."];
+  if (X < 50) return "Scroller de domingo";
+  if (X < 250) return "Scroller de fondo";
+  if (X < 1000) return "Maratoniano del feed";
+  return "Leyenda del infinite scroll";
 }
 
 const textoAnos = (N) => (N < 1 ? "unos meses" : N === 1 ? "1 año" : `${fmt(N, N % 1 ? 1 : 0)} años`);
@@ -332,16 +332,14 @@ function mostrarResultado(r) {
   $$(".r-n").forEach((e) => (e.textContent = textoAnos(r.N)));
   $("#r-d").textContent = fmt(Math.round(r.D));
   $("#r-desde").textContent = Math.round(new Date().getFullYear() - r.N);
-  const [titulo, frase] = nivel(r.X);
-  $("#r-nivel").textContent = titulo;
-  $("#r-nivel-texto").textContent = `${titulo}. ${frase}`;
+  $("#r-nivel").textContent = nivel(r.X);
 
   // R2
   const Pr = Math.round(r.P);
   $("#r-mundo-titular").textContent =
-    r.X > r.M * 1.1 ? `Has scrolleado un ${fmt(Pr)} % más que un scroller medio. Vas por delante del mundo (no sabemos si felicitarte).`
-    : r.X < r.M * 0.9 ? `Has scrolleado un ${fmt(Pr)} % menos que un scroller medio. Tu pulgar te lo agradece.`
-    : "Eres estadísticamente perfecto: scrolleas exactamente como el resto del planeta.";
+    r.X > r.M * 1.1 ? `Has scrolleado un ${fmt(Pr)} % más que la media.`
+    : r.X < r.M * 0.9 ? `Has scrolleado un ${fmt(Pr)} % menos que la media.`
+    : "Scrolleas como la media.";
   $("#r-m").textContent = fmt(Math.round(r.M));
   $("#r-m2").textContent = fmt(Math.round(r.M));
 
@@ -351,7 +349,7 @@ function mostrarResultado(r) {
   $("#r-q").textContent = `${Qtxt} km`;
   $(".r-q2").textContent = Qtxt;
   $("#r-piernas-cierre").textContent =
-    r.Q < 10 ? "Tus piernas siguen ganando. De momento." : r.Q <= 50 ? "Tu pulgar ya le pisa los talones a tus pies." : "Ojo: tu pulgar está a punto de adelantar a tus piernas. ¿Un paseo?";
+    r.Q < 10 ? "Tus piernas siguen ganando." : r.Q <= 50 ? "Tu pulgar ya les pisa los talones." : "Tu pulgar va a adelantar a tus piernas.";
 
   // R4 · escalera de distancias
   let idx = -1;
