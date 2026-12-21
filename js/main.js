@@ -5,7 +5,7 @@
    - Captcha de entrada, menú responsive, cuestionario y cálculo de km
    ========================================================= */
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const fmt = (n, dec = 0) => new Intl.NumberFormat("es-ES", { maximumFractionDigits: dec, minimumFractionDigits: dec, useGrouping: "always" }).format(n);
@@ -201,6 +201,26 @@ mm.add({ escritorio: "(min-width: 1024px)", movil: "(max-width: 1023px)", reduci
   gsap.utils.toArray(BORDE).filter((el) => !el.closest("#inicio, #datos, #cuestionario, #carga")).forEach((el) => {
     gsap.fromTo(el, oculto, { ...visible, ease: "power2.out", scrollTrigger: { trigger: el, start: "top bottom", end: "top 65%", scrub: true } });
     gsap.fromTo(el, visible, { ...oculto, ease: "power2.in", immediateRender: false, scrollTrigger: { trigger: el, start: "bottom 35%", end: "bottom top", scrub: true } });
+  });
+
+  // SplitText: los titulares suben línea a línea desde una máscara; los párrafos de lectura se iluminan palabra a palabra con el scroll
+  gsap.utils.toArray("#contexto h2, #como-usar h2").forEach((h) => {
+    SplitText.create(h, {
+      type: "lines", mask: "lines", autoSplit: true,
+      onSplit: (self) => gsap.from(self.lines, {
+        yPercent: 110, duration: 0.9, stagger: 0.12, ease: "power4.out",
+        scrollTrigger: { trigger: h, start: "top 85%", toggleActions: "play none none reverse" },
+      }),
+    });
+  });
+  gsap.utils.toArray(".lectura").forEach((p) => {
+    SplitText.create(p, {
+      type: "words", autoSplit: true,
+      onSplit: (self) => gsap.from(self.words, {
+        opacity: 0.2, stagger: 0.1, ease: "none",
+        scrollTrigger: { trigger: p, start: "top 80%", end: "bottom 55%", scrub: true },
+      }),
+    });
   });
 });
 
