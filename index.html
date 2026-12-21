@@ -55,21 +55,19 @@
   <!-- =====================================================
        00 · ENTRADA · «I'm a scroller» (captcha)
        ===================================================== -->
-  <div id="entrada" class="fixed inset-0 z-[90] grid place-items-center bg-blanco/80 p-5 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="entrada-titulo">
-    <div class="w-full max-w-xl">
-      <p class="etiqueta mb-4">infinite scroll · control de acceso</p>
-      <h1 id="entrada-titulo" class="titular mb-8">Antes de entrar, confirma que no eres un robot. Eres algo peor: un scroller.</h1>
-
+  <div id="entrada" class="fixed inset-0 z-[90] grid place-items-center bg-blanco/80 p-5 backdrop-blur-md" role="dialog" aria-modal="true" aria-label="Entrada: confirma que eres un scroller">
+    <div class="relative w-full max-w-xl">
       <div class="captcha flex items-center justify-between gap-4 p-4 md:p-5">
-        <button id="captcha-casilla" type="button" class="flex items-center gap-4 text-left" aria-pressed="false" aria-describedby="captcha-ayuda">
+        <button id="captcha-casilla" type="button" class="flex items-center gap-4 text-left" aria-pressed="false">
           <span class="captcha__casilla" aria-hidden="true"></span>
           <span class="text-xl font-medium">I'm a scroller</span>
         </button>
         <span class="text-center font-mono text-[10px] leading-tight text-tinta" aria-hidden="true">📱<br>scrollCAPTCHA<br>Privacidad · Términos</span>
       </div>
-      <p id="captcha-ayuda" class="cuerpo mt-6 text-tinta">Marca la casilla si alguna vez has abierto una app «solo un minuto» y media hora después seguías ahí.</p>
-
-      <button id="entrada-aceptar" type="button" class="glass mt-8" disabled>Aceptar y seguir bajando <span class="rebote" aria-hidden="true">↓</span></button>
+      <!-- Fuera del flujo: así la casilla queda centrada exacta en el viewport -->
+      <div class="absolute inset-x-0 top-full mt-8 flex justify-center">
+        <button id="entrada-aceptar" type="button" class="glass" disabled>Aceptar y seguir bajando <span class="rebote" aria-hidden="true">↓</span></button>
+      </div>
     </div>
   </div>
 
@@ -104,9 +102,9 @@
     <section id="inicio" class="relative grid min-h-svh place-items-center overflow-hidden px-5 pb-20 pt-32 text-center" data-seccion="inicio">
       <div class="relative z-10 max-w-7xl">
         <p class="mb-4"><span class="burbuja">hello, scroller 👋</span></p>
-        <h2 class="hero-titulo text-[clamp(3.4rem,11vw,10rem)] font-medium leading-[.95] tracking-[-.05em] md:whitespace-nowrap">
+        <h1 class="hero-titulo text-[clamp(3.4rem,11vw,10rem)] font-medium leading-[.95] tracking-[-.05em] md:whitespace-nowrap">
           <span class="inline-block">infinite</span> <span class="inline-block">scroll.</span>
-        </h2>
+        </h1>
         <p class="cuerpo mx-auto mt-6 max-w-2xl">Una web que traduce cuánto scrolleas a distancia física. Spoiler: es mucha.</p>
         <div class="mt-10 flex flex-col items-center gap-6 md:flex-row md:justify-center">
           <a href="#contexto" class="glass">Empieza a scrollear <span class="rebote" aria-hidden="true">↓</span></a>
