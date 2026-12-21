@@ -32,6 +32,14 @@
       --font-sans: "Inter", -apple-system, "SF Pro Text", system-ui, sans-serif;
       --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", monospace;
 
+      /* Tamaños de texto: solo tres. display = hero, km y numerales · titulo = titulares · cuerpo = todo lo demás */
+      --text-display: clamp(3.5rem, 9vw, 6.5rem);
+      --text-display--line-height: .95;
+      --text-titulo: clamp(1.875rem, 4vw, 2.75rem);
+      --text-titulo--line-height: 1.1;
+      --text-cuerpo: clamp(1.0625rem, 1.4vw, 1.1875rem);
+      --text-cuerpo--line-height: 1.45;
+
       /* Radios */
       --radius-pill: 999px;
       --radius-ventana: 14px;
@@ -60,7 +68,7 @@
       <div class="captcha flex items-center justify-between gap-4 p-4 md:p-5">
         <button id="captcha-casilla" type="button" class="flex items-center gap-4 text-left" aria-pressed="false">
           <span class="captcha__casilla" aria-hidden="true"></span>
-          <span class="text-xl font-medium">I'm a scroller</span>
+          <span class="text-cuerpo font-medium">I'm a scroller</span>
         </button>
         <span class="text-center font-mono text-[10px] leading-tight text-tinta" aria-hidden="true">📱<br>scrollCAPTCHA<br>Privacidad · Términos</span>
       </div>
@@ -98,7 +106,7 @@
     <section id="inicio" tabindex="-1" class="relative outline-none grid min-h-svh place-items-center overflow-hidden px-5 pb-20 pt-32 text-center" data-seccion="inicio">
       <div class="relative z-10 max-w-7xl">
         <p class="mb-4"><span class="burbuja">hello, scroller 👋</span></p>
-        <h1 class="hero-titulo text-[clamp(3.4rem,11vw,10rem)] font-medium leading-[.95] tracking-[-.05em] md:whitespace-nowrap">
+        <h1 class="hero-titulo text-display font-medium leading-[.95] tracking-[-.05em] md:whitespace-nowrap">
           <span class="inline-block">infinite</span> <span class="inline-block">scroll.</span>
         </h1>
         <p class="cuerpo mx-auto mt-6 max-w-2xl">Una web que traduce cuánto scrolleas a distancia física. Spoiler: es mucha.</p>
@@ -210,21 +218,21 @@
           <li class="ventana paso md:-rotate-2">
             <div class="ventana__barra">preguntas.txt</div>
             <div class="ventana__cuerpo">
-              <p class="text-[5.5rem] font-medium leading-none tracking-[-.05em] text-azul-scroll">01</p>
+              <p class="text-display font-medium leading-none tracking-[-.05em] text-azul-scroll">01</p>
               <p class="ventana__texto mt-4 !text-negro">Responde. Unas preguntas rápidas sobre tu móvil, tus apps y tu tiempo.</p>
             </div>
           </li>
           <li class="ventana paso md:rotate-1 md:translate-y-6">
             <div class="ventana__barra">calculadora.app</div>
             <div class="ventana__cuerpo">
-              <p class="text-[5.5rem] font-medium leading-none tracking-[-.05em] text-azul-scroll">02</p>
+              <p class="text-display font-medium leading-none tracking-[-.05em] text-azul-scroll">02</p>
               <p class="ventana__texto mt-4 !text-negro">Espera mientras calculamos. Contenidos × centímetros de pantalla.</p>
             </div>
           </li>
           <li class="ventana paso md:-rotate-1">
             <div class="ventana__barra">dato.txt</div>
             <div class="ventana__cuerpo">
-              <p class="text-[5.5rem] font-medium leading-none tracking-[-.05em] text-azul-scroll">03</p>
+              <p class="text-display font-medium leading-none tracking-[-.05em] text-azul-scroll">03</p>
               <p class="ventana__texto mt-4 !text-negro">Descubre tus kilómetros. Asúmelo. Compártelo (o no).</p>
             </div>
           </li>
@@ -310,7 +318,7 @@
 
         <!-- P1 -->
         <fieldset class="pregunta" data-pregunta="movil" data-tipo="unica">
-          <legend class="mb-8"><span class="burbuja burbuja--azul !text-[clamp(1.5rem,3.5vw,2.6rem)] !px-8 !py-4">¿Con qué móvil scrolleas?</span></legend>
+          <legend class="mb-8"><span class="burbuja burbuja--azul !text-titulo !px-8 !py-4">¿Con qué móvil scrolleas?</span></legend>
           <p class="nota mb-5">Elige el tamaño más parecido al tuyo.</p>
           <div class="grid gap-3">
             <button type="button" class="glass glass--opcion" data-valor="13" aria-pressed="false">📱 Compacto (hasta 6,1"): iPhone SE, 13 mini, 16e</button>
@@ -322,7 +330,7 @@
 
         <!-- P2 -->
         <fieldset class="pregunta" data-pregunta="apps" data-tipo="multiple" hidden>
-          <legend class="mb-8"><span class="burbuja burbuja--azul !text-[clamp(1.5rem,3.5vw,2.6rem)] !px-8 !py-4">¿En qué apps scrolleas más?</span></legend>
+          <legend class="mb-8"><span class="burbuja burbuja--azul !text-titulo !px-8 !py-4">¿En qué apps scrolleas más?</span></legend>
           <p class="nota mb-5">Marca todas las que uses a diario.</p>
           <div class="grid gap-3 sm:grid-cols-2">
             <button type="button" class="glass glass--opcion" data-valor="1" data-app="TikTok" aria-pressed="false">TikTok</button>
@@ -336,7 +344,7 @@
 
         <!-- P3 -->
         <fieldset class="pregunta" data-pregunta="horas" data-tipo="unica" hidden>
-          <legend class="mb-8"><span class="burbuja burbuja--azul !text-[clamp(1.5rem,3.5vw,2.6rem)] !px-8 !py-4">¿Cuánto tiempo pasas al día en esas apps?</span></legend>
+          <legend class="mb-8"><span class="burbuja burbuja--azul !text-titulo !px-8 !py-4">¿Cuánto tiempo pasas al día en esas apps?</span></legend>
           <p class="nota mb-5">Míralo en Tiempo de uso (iPhone) o Bienestar digital (Android).</p>
           <div class="grid gap-3 sm:grid-cols-2">
             <button type="button" class="glass glass--opcion" data-valor="0.25" aria-pressed="false">😇 Menos de 30 min</button>
@@ -350,7 +358,7 @@
 
         <!-- P4 -->
         <fieldset class="pregunta" data-pregunta="segundos" data-tipo="unica" hidden>
-          <legend class="mb-8"><span class="burbuja burbuja--azul !text-[clamp(1.5rem,3.5vw,2.6rem)] !px-8 !py-4">¿Cuánto sueles quedarte en el mismo vídeo o post?</span></legend>
+          <legend class="mb-8"><span class="burbuja burbuja--azul !text-titulo !px-8 !py-4">¿Cuánto sueles quedarte en el mismo vídeo o post?</span></legend>
           <p class="nota mb-5">Sé sincero: ¿lo ves o lo pasas?</p>
           <div class="grid gap-3">
             <button type="button" class="glass glass--opcion" data-valor="2" aria-pressed="false">⚡ Lo paso casi sin mirarlo (1–2 s)</button>
@@ -362,7 +370,7 @@
 
         <!-- P5 -->
         <fieldset class="pregunta" data-pregunta="anos" data-tipo="unica" hidden>
-          <legend class="mb-8"><span class="burbuja burbuja--azul !text-[clamp(1.5rem,3.5vw,2.6rem)] !px-8 !py-4">¿Desde cuándo scrolleas?</span></legend>
+          <legend class="mb-8"><span class="burbuja burbuja--azul !text-titulo !px-8 !py-4">¿Desde cuándo scrolleas?</span></legend>
           <p class="nota mb-5">Cuenta desde tu primer móvil con redes sociales.</p>
           <div class="grid gap-3 sm:grid-cols-2">
             <button type="button" class="glass glass--opcion" data-valor="0.5" aria-pressed="false">Menos de 1 año</button>
@@ -375,7 +383,7 @@
 
         <!-- P6 (propuesta) -->
         <fieldset class="pregunta" data-pregunta="semana" data-tipo="unica" hidden>
-          <legend class="mb-8"><span class="burbuja burbuja--azul !text-[clamp(1.5rem,3.5vw,2.6rem)] !px-8 !py-4">¿Cuántos días a la semana scrolleas?</span></legend>
+          <legend class="mb-8"><span class="burbuja burbuja--azul !text-titulo !px-8 !py-4">¿Cuántos días a la semana scrolleas?</span></legend>
           <div class="grid gap-3">
             <button type="button" class="glass glass--opcion" data-valor="1" aria-pressed="false">☕ Todos los días, como el café</button>
             <button type="button" class="glass glass--opcion" data-valor="0.79" aria-pressed="false">📅 Casi todos (5–6 días)</button>
@@ -385,7 +393,7 @@
 
         <!-- P7 (propuesta) -->
         <fieldset class="pregunta" data-pregunta="antes" data-tipo="unica" hidden>
-          <legend class="mb-8"><span class="burbuja burbuja--azul !text-[clamp(1.5rem,3.5vw,2.6rem)] !px-8 !py-4">Comparado con cuando empezaste, ¿ahora scrolleas…</span></legend>
+          <legend class="mb-8"><span class="burbuja burbuja--azul !text-titulo !px-8 !py-4">Comparado con cuando empezaste, ¿ahora scrolleas…</span></legend>
           <p class="nota mb-5">Hace unos años TikTok y Reels ni existían (o no los usabas).</p>
           <div class="grid gap-3">
             <button type="button" class="glass glass--opcion" data-valor="0.6" aria-pressed="false">📈 Mucho más que antes</button>
@@ -420,8 +428,8 @@
       </div>
 
       <div class="alerta-ios absolute bottom-[8%] right-[5%] hidden rotate-[4deg] md:block" aria-hidden="true">
-        <p class="px-6 pt-5 text-xl font-semibold">Límite de tiempo</p>
-        <p class="px-6 pb-4 pt-2 text-[15px]">Has llegado a tu límite de hoy. Hace cuatro horas.</p>
+        <p class="px-6 pt-5 text-cuerpo font-semibold">Límite de tiempo</p>
+        <p class="px-6 pb-4 pt-2 text-cuerpo">Has llegado a tu límite de hoy. Hace cuatro horas.</p>
         <p class="border-t border-[#c9c9cf] py-3 text-azul-scroll">Ignorar, como siempre</p>
       </div>
       <p class="absolute bottom-[12%] left-[6%] hidden -rotate-3 md:block" aria-hidden="true"><span class="burbuja">ya casi estamos, no cierres la pestaña</span></p>
@@ -539,13 +547,13 @@
     <!-- CRÉDITOS -->
     <section id="creditos" class="relative overflow-hidden px-5 py-28 md:px-[8vw]" data-seccion="creditos">
       <div class="mx-auto max-w-6xl">
-        <h2 class="text-center text-[clamp(4rem,14vw,11rem)] font-medium leading-none tracking-[-.05em]">créditos.</h2>
+        <h2 class="text-center text-display font-medium leading-none tracking-[-.05em]">créditos.</h2>
         <p class="cuerpo mx-auto mt-8 max-w-2xl text-center">Hecho por Hugo, Ari, Nora e Illo · Maquetación Web con Hojas de Estilo · UDIT 2026-27.</p>
 
         <div class="mt-16 grid gap-12 md:grid-cols-2">
           <div>
             <h3 class="etiqueta mb-4">fuentes de los datos</h3>
-            <ol class="fuentes grid gap-2 text-sm leading-snug text-tinta">
+            <ol class="fuentes grid gap-2 text-cuerpo leading-snug text-tinta">
               <li id="f1">[1] We Are Social y Meltwater, <em>Digital 2025</em> (datos de 2024), citado por <a class="underline" href="https://www.telefonica.com/es/sala-comunicacion/blog/tiempo-dedicado-vida-digital/" target="_blank" rel="noopener">Telefónica</a>.</li>
               <li id="f2">[2] IAB Spain, <em>Estudio de Redes Sociales 2025</em>, resumido en <a class="underline" href="https://marketing4ecommerce.net/estudio-redes-sociales-en-espana-2025/" target="_blank" rel="noopener">marketing4ecommerce</a>.</li>
               <li id="f3">[3] Fundéu BBVA, encuesta sobre alternativas a «scroll» (2015): <a class="underline" href="https://www.bbva.com/es/dirias-espanol-correcto-scroll/" target="_blank" rel="noopener">bbva.com</a>.</li>
@@ -564,7 +572,7 @@
           </div>
           <div>
             <h3 class="etiqueta mb-4">recursos</h3>
-            <ul class="grid gap-2 text-sm leading-snug text-tinta">
+            <ul class="grid gap-2 text-cuerpo leading-snug text-tinta">
               <li>Modelo 3D del móvil (.glb): creado por el equipo de infinite scroll.</li>
               <li>Tipografías: Inter (Rasmus Andersson) y JetBrains Mono (JetBrains), vía Google Fonts.</li>
               <li>Librerías: Tailwind CSS v4, GSAP + ScrollTrigger, Lenis y &lt;model-viewer&gt; de Google.</li>
