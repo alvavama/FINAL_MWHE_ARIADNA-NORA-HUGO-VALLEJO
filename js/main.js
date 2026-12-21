@@ -190,8 +190,8 @@ mm.add({ escritorio: "(min-width: 1024px)", movil: "(max-width: 1023px)", reduci
   const BORDE = "main h2, main h3, main .cuerpo, main .nota, main .chat, main .ventana:not(.dato), main .carpetas, main .barras, main .escalera, main .km-gigante";
   const oculto = { scale: 0.88, filter: "blur(14px)" }, visible = { scale: 1, filter: "blur(0px)" };
   gsap.utils.toArray(BORDE).filter((el) => !el.closest("#inicio, #datos, #cuestionario, #carga")).forEach((el) => {
-    gsap.fromTo(el, oculto, { ...visible, ease: "power2.out", scrollTrigger: { trigger: el, start: "top bottom", end: "top 78%", scrub: true } });
-    gsap.fromTo(el, visible, { ...oculto, ease: "power2.in", immediateRender: false, scrollTrigger: { trigger: el, start: "bottom 22%", end: "bottom top", scrub: true } });
+    gsap.fromTo(el, oculto, { ...visible, ease: "power2.out", scrollTrigger: { trigger: el, start: "top bottom", end: "top 65%", scrub: true } });
+    gsap.fromTo(el, visible, { ...oculto, ease: "power2.in", immediateRender: false, scrollTrigger: { trigger: el, start: "bottom 35%", end: "bottom top", scrub: true } });
   });
 });
 
