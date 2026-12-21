@@ -1,0 +1,477 @@
+/* =========================================================
+   infinite scroll · estilos propios
+   Capas: base → components → utilities (+ animaciones @keyframes)
+   Los tokens (colores, fuentes, radios) están en el @theme de index.html
+   ========================================================= */
+
+@layer base {
+  :root {
+    /* cursores pixel estilo 2000s */
+    --cursor-flecha: url("../assets/cursor/flecha.svg") 1 1;
+    --cursor-mano: url("../assets/cursor/mano.svg") 10 1;
+    --cursor-reloj: url("../assets/cursor/reloj.png") 11 16;
+  }
+
+  html {
+    scroll-behavior: auto; /* el scroll suave lo gestiona Lenis */
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    cursor: var(--cursor-flecha), auto;
+    overflow-x: clip;
+  }
+
+  a, button, label, [role="button"], .opcion {
+    cursor: var(--cursor-mano), pointer;
+  }
+
+  body.bloqueado {
+    overflow: hidden;
+  }
+
+  body.cargando,
+  body.cargando * {
+    cursor: var(--cursor-reloj), progress;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-azul-scroll);
+    outline-offset: 4px;
+    border-radius: 8px;
+  }
+
+  ::selection {
+    background: #bfdcff;
+  }
+
+  sup a {
+    color: var(--color-azul-scroll);
+    text-decoration: none;
+    font-size: .7em;
+    padding-inline: .1em;
+  }
+  sup a:hover { text-decoration: underline; }
+}
+
+@layer components {
+  /* ---------- fondo de puntos (se desvanece con el scroll) ---------- */
+  .fondo-puntos {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: radial-gradient(circle, var(--color-punto) 1.4px, transparent 1.6px);
+    background-size: 23px 23px;
+    opacity: .55;
+  }
+
+  /* ---------- menú píldora flotante ---------- */
+  .menu {
+    background: rgb(255 255 255 / .55);
+    backdrop-filter: blur(18px) saturate(1.6);
+    -webkit-backdrop-filter: blur(18px) saturate(1.6);
+    border: 1px solid rgb(255 255 255 / .8);
+    box-shadow: 0 10px 30px rgb(0 0 0 / .08), inset 0 1px 0 rgb(255 255 255 / .9);
+  }
+  .menu__link {
+    display: inline-flex;
+    align-items: center;
+    padding: .55rem 1.1rem;
+    border-radius: 999px;
+    font-size: 1.05rem;
+    color: #000;
+    text-decoration: none;
+    transition: background-color .25s, box-shadow .25s, transform .2s;
+  }
+  .menu__link:hover { background: rgb(10 129 255 / .08); }
+  .menu__link[aria-current="true"] {
+    background: linear-gradient(180deg, rgb(136 182 237 / .68), rgb(118 170 216 / .72) 68%, rgb(191 234 255 / .76));
+    box-shadow: inset 0 2.7px 4.5px #e2f1ff9e, inset 0 -2.7px 5.4px #e1f7ffeb, 0 2.7px 3.6px #305d9954;
+  }
+
+  /* ---------- botón "liquid glass" (CTA píldora) ---------- */
+  .glass {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    padding: .9rem 1.75rem;
+    border-radius: 999px;
+    border: .9px solid #578ecbcc;
+    color: #000;
+    font-size: 1.25rem;
+    line-height: 1.2;
+    text-decoration: none;
+    background:
+      radial-gradient(60% 40% at 50% 10%, rgb(181 164 246 / .45), rgb(171 168 246 / .19) 55%, transparent),
+      linear-gradient(180deg, rgb(136 182 237 / .68) 0%, rgb(121 171 217 / .69) 23%, rgb(118 170 216 / .72) 68%, rgb(133 185 230 / .69) 86%, rgb(191 234 255 / .76) 100%);
+    box-shadow: 0 6.3px 11.7px #568ec738, 0 2.7px 3.6px #305d9954, inset 0 2.7px 4.5px #e2f1ff9e, inset 0 -2.7px 5.4px #e1f7ffeb;
+    transition: transform .2s ease, box-shadow .2s ease, filter .2s;
+  }
+  .glass:hover { transform: translateY(-2px) scale(1.02); filter: saturate(1.2); }
+  .glass:active { transform: translateY(1px) scale(.98); }
+  .glass[disabled] { opacity: .45; pointer-events: none; }
+
+  /* versión opción de cuestionario (seleccionable) */
+  .glass--opcion {
+    background: rgb(255 255 255 / .7);
+    border-color: var(--color-gris-niebla);
+    box-shadow: 0 4px 14px rgb(0 0 0 / .06);
+    font-size: 1.1rem;
+    text-align: left;
+    justify-content: flex-start;
+    width: 100%;
+  }
+  .glass--opcion[aria-pressed="true"] {
+    background:
+      radial-gradient(60% 40% at 50% 10%, rgb(181 164 246 / .45), transparent),
+      linear-gradient(180deg, rgb(136 182 237 / .68), rgb(118 170 216 / .72) 68%, rgb(191 234 255 / .76));
+    border-color: #578ecbcc;
+  }
+
+  /* ---------- burbuja de chat (iMessage) ---------- */
+  .burbuja {
+    --bg: var(--color-gris-niebla);
+    --fg: #000;
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+    padding: .55rem 1.1rem;
+    border-radius: 1.7rem;
+    background: var(--bg);
+    color: var(--fg);
+    font-size: clamp(1.05rem, 2.2vw, 1.6rem);
+    line-height: 1.3;
+  }
+  .burbuja::after {
+    content: "";
+    position: absolute;
+    bottom: -2px;
+    left: -8px;
+    width: 30px;
+    height: 22px;
+    background: var(--bg);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 22'%3E%3Cpath d='M18 0v8c0 6 4 10 12 14C17 22 7 20 0 13c6 1 10-3 10-9V0z'/%3E%3C/svg%3E") no-repeat center / contain;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 22'%3E%3Cpath d='M18 0v8c0 6 4 10 12 14C17 22 7 20 0 13c6 1 10-3 10-9V0z'/%3E%3C/svg%3E") no-repeat center / contain;
+    transform: scaleX(-1);
+  }
+  .burbuja--azul { --bg: var(--color-azul-scroll); --fg: #fff; }
+  .burbuja--azul::after { left: auto; right: -8px; transform: none; }
+  .leido { font-size: .9rem; color: var(--color-tinta); }
+
+  /* ---------- ventana estilo macOS ---------- */
+  .ventana {
+    position: relative;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #d9d9de;
+    border-radius: var(--radius-ventana);
+    box-shadow: 0 14px 34px rgb(0 0 0 / .18);
+  }
+  .ventana__barra {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    background: #f6f6f8;
+    border-bottom: 1px solid #ececf0;
+    font-family: var(--font-mono);
+    font-size: .85rem;
+    color: var(--color-tinta);
+  }
+  .ventana__barra::before {
+    content: "";
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    width: 13px;
+    height: 13px;
+    margin-top: -6.5px;
+    border-radius: 50%;
+    background: #ff5f57;
+    box-shadow: 21px 0 0 #febc2e, 42px 0 0 #28c840;
+  }
+  .ventana__cuerpo { padding: 1.5rem 1.9rem 1.9rem; }
+  .ventana__dato {
+    font-size: clamp(2.5rem, 5vw, 3.25rem);
+    font-weight: 500;
+    letter-spacing: -.04em;
+    line-height: 1.05;
+  }
+  .ventana__texto { font-size: 1.25rem; line-height: 1.4; color: var(--color-tinta); }
+
+  /* ---------- pegatina ---------- */
+  .pegatina {
+    display: inline-block;
+    padding: .55rem 1rem;
+    background: #000;
+    color: #fff;
+    border: 5px solid #fff;
+    border-radius: 9px;
+    box-shadow: 0 3px 8px rgb(0 0 0 / .25);
+    font-weight: 700;
+    font-size: clamp(1.1rem, 2vw, 1.6rem);
+    letter-spacing: -.02em;
+    white-space: nowrap;
+  }
+
+  /* ---------- carné doomscroller ---------- */
+  .carne {
+    display: grid;
+    grid-template-columns: 94px 1fr;
+    gap: 16px;
+    width: 290px;
+    padding: 15px;
+    background: #fff;
+    border: .9px solid #000;
+    border-radius: 10px;
+    filter: drop-shadow(-3.5px 4px 1.4px rgb(0 0 0 / .25));
+    font-size: 9.5px;
+    letter-spacing: .06em;
+  }
+  .carne img { width: 94px; height: 121px; object-fit: cover; border: .35px solid #000; }
+  .carne__titulo { font-weight: 800; font-size: 13.8px; line-height: 1.2; letter-spacing: .055em; margin-bottom: 8px; }
+  .carne__barras {
+    width: 54px;
+    height: 19px;
+    margin-top: 6px;
+    background: repeating-linear-gradient(90deg, #180e0f 0 1px, transparent 1px 3px, #180e0f 3px 3.5px, transparent 3.5px 4.6px, #180e0f 4.6px 6.6px, transparent 6.6px 8px);
+  }
+  @media (min-width: 768px) {
+    .carne--grande { transform-origin: center; scale: 1.35; }
+  }
+
+  /* ---------- emojis y stickers decorativos ---------- */
+  .deco {
+    position: absolute;
+    display: block;
+    line-height: 1;
+    font-size: var(--t, 5.5rem);
+    rotate: var(--r, 0deg);
+    pointer-events: none;
+    user-select: none;
+    animation: flotar var(--d, 5s) ease-in-out infinite alternate;
+  }
+  .deco img { width: 100%; height: auto; }
+
+  /* ---------- selección de texto (quiénes somos) ---------- */
+  .seleccion {
+    position: relative;
+    isolation: isolate;
+    display: inline-block;
+    padding-inline: .15em;
+  }
+  .seleccion__fondo {
+    position: absolute;
+    inset: 4% 0;
+    background: #bfdcff;
+    transform-origin: left center;
+    z-index: -1;
+  }
+  .seleccion__fondo::before,
+  .seleccion__fondo::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--color-azul-scroll);
+  }
+  .seleccion__fondo::before { left: -1.5px; }
+  .seleccion__fondo::after { right: -1.5px; }
+  .seleccion__tirador {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--color-azul-scroll);
+  }
+
+  /* ---------- carpeta del Finder ---------- */
+  .carpeta { display: grid; justify-items: center; gap: .25rem; font-size: 1rem; }
+  .carpeta img { width: 120px; mix-blend-mode: multiply; }
+
+  /* ---------- captcha de entrada ---------- */
+  .captcha {
+    background: #f9f9f9;
+    border: 1px solid #d3d3d3;
+    border-radius: 6px;
+    box-shadow: 0 2px 6px rgb(0 0 0 / .08);
+  }
+  .captcha__casilla {
+    position: relative;
+    width: 34px;
+    height: 34px;
+    flex: none;
+    border: 2px solid #c1c1c1;
+    border-radius: 4px;
+    background: #fff;
+    transition: border-color .2s;
+  }
+  .captcha__casilla:hover { border-color: #8a8a8a; }
+  .captcha__casilla.is-pensando {
+    border: 4px solid var(--color-gris-niebla);
+    border-top-color: var(--color-azul-scroll);
+    border-radius: 50%;
+    animation: girar .8s linear infinite;
+  }
+  .captcha__casilla.is-ok {
+    border-color: transparent;
+    background: transparent;
+  }
+  .captcha__casilla.is-ok::after {
+    content: "";
+    position: absolute;
+    left: 9px;
+    top: -2px;
+    width: 12px;
+    height: 26px;
+    border: solid #1aa260;
+    border-width: 0 5px 5px 0;
+    rotate: 40deg;
+    animation: aparecer .3s ease-out;
+  }
+
+  /* ---------- cuestionario ---------- */
+  .pregunta[hidden] { display: none; }
+  .progreso-pregunta {
+    width: 40px;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--color-gris-niebla);
+    transition: background-color .3s;
+  }
+  .progreso-pregunta.is-hecha { background: var(--color-azul-scroll); }
+
+  /* ---------- pantalla de carga con modelo 3D ---------- */
+  .visor {
+    position: relative;
+    width: min(340px, 80vw);
+    aspect-ratio: 340 / 300;
+    border-radius: 24px;
+    background: #f6f6f8;
+    border: 1px dashed #b9b9c2;
+    overflow: hidden;
+  }
+  .visor model-viewer {
+    width: 100%;
+    height: 100%;
+    --poster-color: transparent;
+  }
+  .visor__carga {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    gap: .75rem;
+    justify-items: center;
+    background: #f6f6f8;
+    transition: opacity .4s;
+  }
+  .visor__carga img { width: 46px; image-rendering: pixelated; animation: girar 1.6s steps(8) infinite; }
+  .visor.is-listo .visor__carga { opacity: 0; pointer-events: none; }
+  .barra-pista { height: 8px; border-radius: 4px; background: var(--color-gris-niebla); overflow: hidden; }
+  .barra-progreso { height: 100%; width: 0; border-radius: 4px; background: var(--color-azul-scroll); }
+
+  .alerta-ios {
+    width: 300px;
+    background: #fff;
+    border: 1px solid #e6e6ea;
+    border-radius: 28px;
+    box-shadow: 0 12px 36px rgb(0 0 0 / .2);
+    text-align: center;
+    overflow: hidden;
+  }
+
+  /* ---------- resultado ---------- */
+  .km-gigante {
+    font-size: clamp(5rem, 19vw, 15rem);
+    font-weight: 500;
+    letter-spacing: -.05em;
+    line-height: .95;
+    color: var(--color-azul-scroll);
+    font-variant-numeric: tabular-nums;
+  }
+  .barra-comparacion {
+    height: 56px;
+    border-radius: 999px;
+    background: var(--color-azul-scroll);
+    transform-origin: left center;
+  }
+  .barra-comparacion--media { background: var(--color-gris-niebla); }
+
+  .escalera__fila {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: 1rem;
+    align-items: center;
+    padding: .8rem 1.2rem;
+    border: 1px solid var(--color-gris-niebla);
+    border-radius: 12px;
+    background: #fff;
+    transition: background-color .3s, border-color .3s;
+  }
+  .escalera__fila.is-superado { background: #eaf3ff; border-color: #bfdcff; }
+  .escalera__fila.is-siguiente { border-style: dashed; border-color: var(--color-azul-scroll); }
+  .escalera__fila.is-lejos { color: #a3a3ab; }
+  .escalera__fila.is-lejos span:first-child { color: #8fbfff; }
+
+  /* ---------- fuentes ---------- */
+  .fuentes li { scroll-margin-top: 120px; }
+  .fuentes li:target { background: #eaf3ff; border-radius: 6px; }
+}
+
+@layer utilities {
+  .titular {
+    font-size: clamp(2.2rem, 5vw, 3.4rem);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -.04em;
+  }
+  .cuerpo { font-size: clamp(1.1rem, 1.7vw, 1.5rem); line-height: 1.45; }
+  .etiqueta { font-family: var(--font-mono); font-size: .9rem; color: var(--color-azul-scroll); }
+  .nota { font-size: .95rem; color: var(--color-tinta); }
+  .sr-only-focusable:not(:focus) {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);
+  }
+}
+
+/* =========================================================
+   Animaciones CSS (las de scroll van con GSAP)
+   ========================================================= */
+@keyframes flotar {
+  from { translate: 0 0; }
+  to { translate: 0 -14px; }
+}
+@keyframes girar {
+  to { rotate: 360deg; }
+}
+@keyframes aparecer {
+  from { opacity: 0; scale: .4; }
+  to { opacity: 1; scale: 1; }
+}
+@keyframes latido {
+  0%, 100% { scale: 1; }
+  15% { scale: 1.15; }
+  30% { scale: .97; }
+}
+@keyframes rebote-flecha {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 6px; }
+}
+.latido { animation: latido 1.8s ease-in-out infinite; }
+.rebote { display: inline-block; animation: rebote-flecha 1.4s ease-in-out infinite; }
+
+/* =========================================================
+   Accesibilidad: movimiento reducido
+   ========================================================= */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+}
