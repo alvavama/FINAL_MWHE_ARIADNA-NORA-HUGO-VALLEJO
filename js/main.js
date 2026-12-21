@@ -291,18 +291,9 @@ function nivel(X) {
 const textoAnos = (N) => (N < 1 ? "unos meses" : N === 1 ? "1 año" : `${fmt(N, N % 1 ? 1 : 0)} años`);
 
 /* ---------------------------------------------------------
-   7. Pantalla de carga con modelo 3D
+   7. Pantalla de carga
    --------------------------------------------------------- */
 const MENSAJES = ["sumando pulgares · restando dignidad", "midiendo tu pantalla en centímetros", "contando vídeos de gatos", "convirtiendo excusas en kilómetros", "casi… (eso dijiste ayer)"];
-const modelo = $("#modelo-movil");
-let modeloListo = false;
-modelo.addEventListener("progress", (e) => {
-  const p = Math.round(e.detail.totalProgress * 100);
-  $("#visor-porcentaje").textContent = `${p} %`;
-  if (p >= 100) { modeloListo = true; modelo.dismissPoster?.(); $("#visor").classList.add("is-listo"); }
-});
-modelo.addEventListener("load", () => { modeloListo = true; modelo.dismissPoster?.(); $("#visor").classList.add("is-listo"); });
-
 function empezarCarga() {
   const carga = $("#carga");
   carga.hidden = false;
@@ -321,14 +312,9 @@ function empezarCarga() {
       $("#carga-barra").setAttribute("aria-valuenow", Math.round(estado.p));
     },
     onComplete: () => {
-      const esperar = setInterval(() => {
-        if (!modeloListo && !reduceMotion) return; // la carga del 3D también cuenta
-        clearInterval(esperar);
-        clearInterval(rotar);
-        document.body.classList.remove("cargando");
-        mostrarResultado(calcular(respuestas));
-      }, 150);
-      setTimeout(() => { modeloListo = true; }, 4000); // por si el 3D falla, no bloqueamos
+      clearInterval(rotar);
+      document.body.classList.remove("cargando");
+      mostrarResultado(calcular(respuestas));
     },
   });
 }

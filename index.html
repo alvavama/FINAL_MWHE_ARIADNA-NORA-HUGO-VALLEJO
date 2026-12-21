@@ -413,17 +413,10 @@
       <span class="deco left-[5%] bottom-[10%] w-[240px] hidden lg:block" aria-hidden="true"><img src="assets/img/gatos.png" alt=""></span>
     </section>
 
-    <!-- 06 · PANTALLA DE CARGA (modelo 3D) -->
+    <!-- 06 · PANTALLA DE CARGA -->
     <section id="carga" class="relative grid min-h-svh place-items-center overflow-hidden px-5 py-28 text-center" data-seccion="cuestionario" hidden aria-labelledby="carga-titulo">
       <div class="relative z-10 flex flex-col items-center">
-        <div class="visor" id="visor">
-          <model-viewer id="modelo-movil" src="assets/models/movil.glb" alt="Modelo 3D de un móvil girando" camera-orbit="25deg 75deg 0.32m" auto-rotate rotation-per-second="60deg" interaction-prompt="none" shadow-intensity="1" exposure="1.1" disable-zoom loading="eager" reveal="manual"></model-viewer>
-          <div class="visor__carga" aria-hidden="true">
-            <img src="assets/cursor/reloj.png" alt="">
-            <p class="nota">cargando modelo 3D… <span id="visor-porcentaje">0 %</span></p>
-          </div>
-        </div>
-        <h2 id="carga-titulo" class="titular mt-12">Estamos calculando tus kilómetros…</h2>
+        <h2 id="carga-titulo" class="titular">Estamos calculando tus kilómetros…</h2>
         <div class="barra-pista mt-8 w-[min(600px,85vw)]" role="progressbar" aria-label="Progreso del cálculo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="carga-barra">
           <div class="barra-progreso" id="carga-progreso"></div>
         </div>
