@@ -1,0 +1,445 @@
+/* =========================================================
+   infinite scroll · lógica e interacción
+   - Lenis (scroll suave) sincronizado con GSAP ScrollTrigger
+   - Animaciones de scroll: timelines, pin + scrub y toggleActions
+   - Captcha de entrada, menú responsive, cuestionario y cálculo de km
+   ========================================================= */
+
+gsap.registerPlugin(ScrollTrigger);
+
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const fmt = (n, dec = 0) => new Intl.NumberFormat("es-ES", { maximumFractionDigits: dec, minimumFractionDigits: dec }).format(n);
+const $ = (sel, ctx = document) => ctx.querySelector(sel);
+const $$ = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
+
+/* ---------------------------------------------------------
+   1. Lenis + ScrollTrigger
+   --------------------------------------------------------- */
+let lenis = null;
+if (!reduceMotion) {
+  lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
+  lenis.on("scroll", ScrollTrigger.update);
+  gsap.ticker.add((time) => lenis.raf(time * 1000));
+  gsap.ticker.lagSmoothing(0);
+  lenis.stop(); // bloqueado hasta aceptar el captcha
+}
+
+function irA(destino, opciones = {}) {
+  const el = typeof destino === "string" ? $(destino) : destino;
+  if (!el) return;
+  if (lenis) lenis.scrollTo(el, { offset: 0, duration: 1.4, ...opciones });
+  else el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+}
+
+/* ---------------------------------------------------------
+   2. Entrada · captcha «I'm a scroller»
+   --------------------------------------------------------- */
+const entrada = $("#entrada");
+const casillaBtn = $("#captcha-casilla");
+const casilla = $(".captcha__casilla", casillaBtn);
+const aceptar = $("#entrada-aceptar");
+
+casillaBtn.addEventListener("click", () => {
+  if (casillaBtn.getAttribute("aria-pressed") === "true") return;
+  casilla.classList.add("is-pensando");
+  setTimeout(() => {
+    casilla.classList.remove("is-pensando");
+    casilla.classList.add("is-ok");
+    casillaBtn.setAttribute("aria-pressed", "true");
+    aceptar.disabled = false;
+    aceptar.focus();
+  }, reduceMotion ? 0 : 900);
+});
+
+aceptar.addEventListener("click", () => {
+  document.body.classList.remove("bloqueado");
+  gsap.to(entrada, {
+    autoAlpha: 0, duration: reduceMotion ? 0 : 0.6, ease: "power2.out",
+    onComplete: () => { entrada.hidden = true; lenis?.start(); ScrollTrigger.refresh(); },
+  });
+  animarHero();
+});
+
+/* ---------------------------------------------------------
+   3. Menú responsive + anclas con Lenis + item activo
+   --------------------------------------------------------- */
+const menuBoton = $("#menu-boton");
+const menuLista = $("#menu-lista");
+menuBoton.addEventListener("click", () => {
+  const abierto = menuBoton.getAttribute("aria-expanded") === "true";
+  menuBoton.setAttribute("aria-expanded", String(!abierto));
+  menuLista.classList.toggle("hidden", abierto);
+  menuLista.classList.toggle("flex", !abierto);
+});
+
+let hayResultado = false;
+$$('a[href^="#"]').forEach((a) => {
+  a.addEventListener("click", (e) => {
+    let id = a.getAttribute("href");
+    if (id.length < 2) return;
+    if (a.hasAttribute("data-requiere-resultado") && !hayResultado) id = "#cuestionario";
+    const destino = $(id);
+    if (!destino || destino.hidden) return;
+    e.preventDefault();
+    irA(destino);
+    if (window.innerWidth < 768) { menuBoton.setAttribute("aria-expanded", "false"); menuLista.classList.add("hidden"); menuLista.classList.remove("flex"); }
+  });
+});
+
+function marcarMenu(clave) {
+  const mapa = { inicio: "#inicio", contexto: "#contexto", datos: "#datos", cuestionario: "#cuestionario", resultado: "#resultado", creditos: "#creditos" };
+  $$(".menu__link[href]").forEach((l) => l.setAttribute("aria-current", String(l.getAttribute("href") === mapa[clave])));
+}
+function vigilarSecciones() {
+  $$("[data-seccion]").forEach((sec) => {
+    if (sec.hidden || sec.dataset.vigilada) return;
+    sec.dataset.vigilada = "1";
+    ScrollTrigger.create({
+      trigger: sec, start: "top 50%", end: "bottom 50%", refreshPriority: -1,
+      onToggle: (self) => self.isActive && marcarMenu(sec.dataset.seccion),
+    });
+  });
+}
+vigilarSecciones();
+marcarMenu("inicio");
+
+/* ---------------------------------------------------------
+   4. Animaciones de la introducción
+   --------------------------------------------------------- */
+// Fondo de puntos: se desvanece a medida que bajas
+gsap.to(".fondo-puntos", {
+  opacity: 0.12, ease: "none",
+  scrollTrigger: { trigger: "#contexto", start: "top bottom", end: "bottom top", scrub: true },
+});
+
+function animarHero() {
+  if (reduceMotion) return;
+  gsap.timeline()
+    .from(".hero-titulo span", { yPercent: 110, opacity: 0, duration: 0.9, stagger: 0.12, ease: "power4.out" })
+    .from("#inicio .cuerpo, #inicio .glass, #inicio .burbuja", { y: 30, opacity: 0, duration: 0.6, stagger: 0.08 }, "-=0.5")
+    .from("#inicio .deco", { scale: 0, opacity: 0, duration: 0.5, stagger: 0.05, ease: "back.out(2)" }, "-=0.6");
+}
+
+const mm = gsap.matchMedia();
+mm.add({ escritorio: "(min-width: 1024px)", movil: "(max-width: 1023px)", reducir: "(prefers-reduced-motion: reduce)" }, (ctx) => {
+  const { escritorio, reducir } = ctx.conditions;
+  if (reducir) return;
+
+  // Hero: el título se aleja con el scroll (scrub)
+  gsap.to(".hero-titulo", {
+    yPercent: -30, scale: 0.92, opacity: 0.2, ease: "none",
+    scrollTrigger: { trigger: "#inicio", start: "top top", end: "bottom top", scrub: true },
+  });
+
+  // 01 Contexto: timeline con SCRUB. Las ventanas entran y el chat se escribe solo
+  const tlContexto = gsap.timeline({
+    scrollTrigger: { trigger: "#contexto", start: "top 75%", end: escritorio ? "center 45%" : "bottom 70%", scrub: 1 },
+  });
+  tlContexto
+    .from(".ventana-a", { x: 200, y: 120, rotate: 18, opacity: 0, ease: "power2.out" })
+    .from(".ventana-b", { x: 260, y: 200, rotate: -16, opacity: 0, ease: "power2.out" }, "<0.2")
+    .from(".chat__msg", { y: 30, opacity: 0, stagger: 0.3 }, "<0.1")
+    .from("#contexto .deco", { scale: 0, opacity: 0, stagger: 0.1 }, "<");
+
+  // 02 Quiénes somos: la selección de texto crece con el scroll (scrub)
+  gsap.timeline({
+    scrollTrigger: { trigger: "#quienes", start: "top 70%", end: "top 20%", scrub: 1 },
+  })
+    .from(".seleccion__fondo", { scaleX: 0, ease: "none" })
+    .from(".seleccion__tirador", { opacity: 0 }, "<")
+    .from(".copiar-pegar", { y: 20, opacity: 0, scale: 0.6 }, ">-0.1");
+
+  gsap.from("#quienes .carpeta", {
+    y: 60, opacity: 0, rotate: () => gsap.utils.random(-12, 12), stagger: 0.12, duration: 0.7, ease: "back.out(1.6)",
+    scrollTrigger: { trigger: ".carpetas", start: "top 85%", toggleActions: "play none none reverse" },
+  });
+
+  // 03 Cómo usar: TOGGLE ACTIONS
+  gsap.from(".paso", {
+    y: 80, opacity: 0, rotate: 6, stagger: 0.18, duration: 0.8, ease: "power3.out",
+    scrollTrigger: { trigger: ".pasos", start: "top 80%", toggleActions: "play none none reverse" },
+  });
+
+  // 04 Datos: scroll HORIZONTAL con pin (solo escritorio)
+  if (escritorio) {
+    const pista = $(".datos-pista");
+    const distancia = () => pista.scrollWidth - window.innerWidth;
+    gsap.to(pista, {
+      x: () => -distancia(), ease: "none",
+      scrollTrigger: {
+        trigger: "#datos", start: "top top", end: () => "+=" + distancia(), pin: true, scrub: 1, invalidateOnRefresh: true,
+        onUpdate: (self) => gsap.set(".datos-progreso", { scaleX: self.progress }),
+      },
+    });
+  } else {
+    gsap.utils.toArray(".dato").forEach((d) =>
+      gsap.from(d, { y: 60, opacity: 0, duration: 0.6, scrollTrigger: { trigger: d, start: "top 85%", toggleActions: "play none none reverse" } }));
+  }
+
+  // Emojis: pequeño parallax en todas las secciones
+  gsap.utils.toArray("section .deco").forEach((d) => {
+    gsap.to(d, { yPercent: gsap.utils.random(-60, -20), ease: "none", scrollTrigger: { trigger: d.closest("section"), start: "top bottom", end: "bottom top", scrub: true } });
+  });
+});
+
+/* ---------------------------------------------------------
+   5. Cuestionario (nudo)
+   --------------------------------------------------------- */
+const form = $("#calculadora");
+const preguntas = $$(".pregunta", form);
+const contador = $("#cuestionario-contador");
+const atras = $("#cuestionario-atras");
+const progreso = $("#cuestionario-progreso");
+const respuestas = {};
+let paso = 0;
+
+preguntas.forEach(() => {
+  const b = document.createElement("span");
+  b.className = "progreso-pregunta";
+  progreso.append(b);
+});
+
+function mostrarPregunta(i, dir = 1) {
+  const actual = preguntas[paso];
+  const nueva = preguntas[i];
+  const cambiar = () => {
+    actual.hidden = true;
+    nueva.hidden = false;
+    paso = i;
+    contador.textContent = `05 · cuestionario · pregunta ${i + 1} de ${preguntas.length}`;
+    atras.hidden = i === 0;
+    $$(".progreso-pregunta", progreso).forEach((b, k) => b.classList.toggle("is-hecha", k <= i));
+    if (!reduceMotion) gsap.from(nueva, { x: 60 * dir, opacity: 0, duration: 0.4, ease: "power2.out" });
+    $("button", nueva)?.focus({ preventScroll: true });
+  };
+  if (actual === nueva || reduceMotion) return cambiar();
+  gsap.to(actual, { x: -60 * dir, opacity: 0, duration: 0.25, onComplete: () => { gsap.set(actual, { clearProps: "all" }); cambiar(); } });
+}
+
+preguntas.forEach((fs, i) => {
+  const clave = fs.dataset.pregunta;
+  const multiple = fs.dataset.tipo === "multiple";
+  const siguiente = $("[data-siguiente]", fs);
+  $$(".glass--opcion", fs).forEach((op) => {
+    op.addEventListener("click", () => {
+      if (multiple) {
+        op.setAttribute("aria-pressed", String(op.getAttribute("aria-pressed") !== "true"));
+        const sel = $$('.glass--opcion[aria-pressed="true"]', fs);
+        respuestas[clave] = sel.map((s) => ({ valor: parseFloat(s.dataset.valor), app: s.dataset.app }));
+        siguiente.disabled = sel.length === 0;
+        return;
+      }
+      $$(".glass--opcion", fs).forEach((o) => o.setAttribute("aria-pressed", "false"));
+      op.setAttribute("aria-pressed", "true");
+      respuestas[clave] = parseFloat(op.dataset.valor);
+      setTimeout(() => avanzar(i), reduceMotion ? 0 : 280);
+    });
+  });
+  siguiente?.addEventListener("click", () => avanzar(i));
+});
+atras.addEventListener("click", () => paso > 0 && mostrarPregunta(paso - 1, -1));
+mostrarPregunta(0);
+
+function avanzar(i) {
+  if (i < preguntas.length - 1) mostrarPregunta(i + 1);
+  else empezarCarga();
+}
+
+/* ---------------------------------------------------------
+   6. Cálculo (fórmula de «PREGUNTAS PARA LA CALCULADORA»)
+   --------------------------------------------------------- */
+const MEDIA_KM_ANO = 57;     // Sensor Tower 90 min/día × fórmula (R2)
+const ANDADO_KM_ANO = 1376;  // Althoff 2017: 4.961 pasos × 0,76 m × 365 (R3)
+const LUNA_KM = 384400;
+const ESCALERA = [
+  { km: 8.8, txt: "el Everest", frase: "escalar el Everest (8.849 m)… con el pulgar", ref: 13 },
+  { km: 67, txt: "Madrid–Toledo", frase: "de Madrid a Toledo" },
+  { km: 303, txt: "Madrid–Valencia", frase: "de Madrid a Valencia" },
+  { km: 505, txt: "Madrid–Barcelona", frase: "de Madrid a Barcelona" },
+  { km: 1053, txt: "Madrid–París", frase: "de Madrid a París" },
+  { km: 1869, txt: "Madrid–Berlín", frase: "de Madrid a Berlín" },
+  { km: 3440, txt: "Madrid–Moscú", frase: "de Madrid a Moscú" },
+  { km: 5768, txt: "Madrid–Nueva York (cruzando el Atlántico a nado, con el dedo)", frase: "de Madrid a Nueva York" },
+  { km: 10762, txt: "Madrid–Tokio", frase: "de Madrid a Tokio" },
+  { km: 40075, txt: "La vuelta a la Tierra por el ecuador", frase: "dar la vuelta a la Tierra", ref: 14 },
+  { km: LUNA_KM, txt: "De la Tierra a la Luna", frase: "a la Luna", ref: 12 },
+];
+
+function calcular(r) {
+  const apps = r.apps?.length ? r.apps : [{ valor: 1, app: "TikTok" }];
+  const factorApp = apps.reduce((s, a) => s + a.valor, 0) / apps.length;
+  const contenidosDia = (r.horas * 3600) / r.segundos;
+  const cmDia = contenidosDia * r.movil * factorApp;
+  const kmAno = (cmDia * (r.semana ?? 1) * 365) / 100000;
+  const N = r.anos;
+  const X = N < 1 ? kmAno * N : kmAno + kmAno * (N - 1) * (r.antes ?? 1);
+  const M = MEDIA_KM_ANO * N;
+  const A = ANDADO_KM_ANO * N;
+  return { X, N, D: cmDia / 100, K: kmAno, M, A, P: Math.abs(X / M - 1) * 100, Q: (X / A) * 100, contenidosDia };
+}
+
+function nivel(X) {
+  if (X < 50) return ["Scroller de domingo", "Lo tuyo es un paseo."];
+  if (X < 250) return ["Scroller de fondo", "Constancia no te falta."];
+  if (X < 1000) return ["Maratoniano del feed", "Tu pulgar tiene más kilómetros que tus zapatillas."];
+  return ["Leyenda del infinite scroll", "Lo de «solo un vídeo más» ya no cuela."];
+}
+
+const textoAnos = (N) => (N < 1 ? "unos meses" : N === 1 ? "1 año" : `${fmt(N, N % 1 ? 1 : 0)} años`);
+
+/* ---------------------------------------------------------
+   7. Pantalla de carga con modelo 3D
+   --------------------------------------------------------- */
+const MENSAJES = ["sumando pulgares · restando dignidad", "midiendo tu pantalla en centímetros", "contando vídeos de gatos", "convirtiendo excusas en kilómetros", "casi… (eso dijiste ayer)"];
+const modelo = $("#modelo-movil");
+let modeloListo = false;
+modelo.addEventListener("progress", (e) => {
+  const p = Math.round(e.detail.totalProgress * 100);
+  $("#visor-porcentaje").textContent = `${p} %`;
+  if (p >= 100) { modeloListo = true; modelo.dismissPoster?.(); $("#visor").classList.add("is-listo"); }
+});
+modelo.addEventListener("load", () => { modeloListo = true; modelo.dismissPoster?.(); $("#visor").classList.add("is-listo"); });
+
+function empezarCarga() {
+  const carga = $("#carga");
+  carga.hidden = false;
+  document.body.classList.add("cargando");
+  ScrollTrigger.refresh();
+  vigilarSecciones();
+  irA(carga, { duration: 1 });
+
+  const estado = { p: 0 };
+  let m = 0;
+  const rotar = setInterval(() => { m = (m + 1) % MENSAJES.length; $("#carga-mensaje").textContent = MENSAJES[m]; }, 900);
+  gsap.to(estado, {
+    p: 100, duration: reduceMotion ? 0.3 : 4.2, ease: "power1.inOut", delay: reduceMotion ? 0 : 0.8,
+    onUpdate: () => {
+      $("#carga-progreso").style.width = `${estado.p}%`;
+      $("#carga-barra").setAttribute("aria-valuenow", Math.round(estado.p));
+    },
+    onComplete: () => {
+      const esperar = setInterval(() => {
+        if (!modeloListo && !reduceMotion) return; // la carga del 3D también cuenta
+        clearInterval(esperar);
+        clearInterval(rotar);
+        document.body.classList.remove("cargando");
+        mostrarResultado(calcular(respuestas));
+      }, 150);
+      setTimeout(() => { modeloListo = true; }, 4000); // por si el 3D falla, no bloqueamos
+    },
+  });
+}
+
+/* ---------------------------------------------------------
+   8. Desenlace: pinta el resultado y sus animaciones
+   --------------------------------------------------------- */
+function mostrarResultado(r) {
+  hayResultado = true;
+  const secciones = ["#resultado", "#mundo", "#piernas", "#mapa"].map((s) => $(s));
+  secciones.forEach((s) => (s.hidden = false));
+
+  const Xr = Math.round(r.X);
+  $$(".r-x-texto").forEach((e) => (e.textContent = fmt(Xr)));
+  $$(".r-n").forEach((e) => (e.textContent = textoAnos(r.N)));
+  $("#r-d").textContent = fmt(Math.round(r.D));
+  $("#r-desde").textContent = Math.round(new Date().getFullYear() - r.N);
+  const [titulo, frase] = nivel(r.X);
+  $("#r-nivel").textContent = titulo;
+  $("#r-nivel-texto").textContent = `${titulo}. ${frase}`;
+
+  // R2
+  const Pr = Math.round(r.P);
+  $("#r-mundo-titular").textContent =
+    r.X > r.M * 1.1 ? `Has scrolleado un ${fmt(Pr)} % más que un scroller medio. Vas por delante del mundo (no sabemos si felicitarte).`
+    : r.X < r.M * 0.9 ? `Has scrolleado un ${fmt(Pr)} % menos que un scroller medio. Tu pulgar te lo agradece.`
+    : "Eres estadísticamente perfecto: scrolleas exactamente como el resto del planeta.";
+  $("#r-m").textContent = fmt(Math.round(r.M));
+  $("#r-m2").textContent = fmt(Math.round(r.M));
+
+  // R3
+  $("#r-a").textContent = fmt(Math.round(r.A));
+  const Qtxt = r.Q < 10 ? fmt(r.Q, 1) : fmt(Math.round(r.Q));
+  $("#r-q").textContent = `${Qtxt} km`;
+  $(".r-q2").textContent = Qtxt;
+  $("#r-piernas-cierre").textContent =
+    r.Q < 10 ? "Tus piernas siguen ganando. De momento." : r.Q <= 50 ? "Tu pulgar ya le pisa los talones a tus pies." : "Ojo: tu pulgar está a punto de adelantar a tus piernas. ¿Un paseo?";
+
+  // R4 · escalera de distancias
+  let idx = -1;
+  ESCALERA.forEach((d, i) => { if (r.X >= d.km) idx = i; });
+  const sig = ESCALERA[idx + 1];
+  $("#r-destino").textContent = idx >= 0 ? (idx === 0 ? `a ${ESCALERA[0].frase}` : ESCALERA[idx].frase) : "casi hasta la cima del Everest (y sin oxígeno)";
+  if (sig) {
+    const ant = idx >= 0 ? ESCALERA[idx].km : 0;
+    const pct = Math.round(((r.X - ant) / (sig.km - ant)) * 100);
+    $("#r-siguiente").textContent = `Y ya vas por el ${pct} % del camino ${sig.frase.startsWith("de ") ? "hasta " + sig.frase.replace(/^de Madrid a /, "") : "para " + sig.frase}.`;
+  }
+  $("#r-k").textContent = fmt(r.K, r.K < 10 ? 1 : 0);
+  $("#r-luna").textContent = r.K > 0 ? fmt(Math.round(new Date().getFullYear() + (LUNA_KM - r.X) / r.K)) : "∞";
+
+  const escalera = $("#escalera");
+  escalera.innerHTML = "";
+  ESCALERA.forEach((d, i) => {
+    const li = document.createElement("li");
+    li.className = "escalera__fila" + (i <= idx ? " is-superado" : i === idx + 1 ? " is-siguiente" : " is-lejos");
+    const km = document.createElement("span");
+    km.className = "font-semibold text-azul-scroll";
+    km.textContent = `${fmt(d.km, d.km < 10 ? 1 : 0)} km`;
+    const txt = document.createElement("span");
+    txt.textContent = `${i <= idx ? "✓ " : ""}${d.txt}${d.ref ? ` [${d.ref}]` : ""}`;
+    li.append(km, txt);
+    escalera.append(li);
+  });
+
+  ScrollTrigger.refresh();
+  vigilarSecciones();
+  animarResultado(r);
+  irA("#resultado", { duration: 1.2 });
+  // en adelante el cuestionario y la carga no hacen falta para volver a bajar
+}
+
+function animarResultado(r) {
+  const Xr = Math.round(r.X);
+  const cifra = $("#r-x");
+  if (reduceMotion) { cifra.textContent = fmt(Xr); }
+  else {
+    const o = { v: 0 };
+    gsap.to(o, { v: Xr, duration: 2.4, ease: "power3.out", delay: 1, onUpdate: () => (cifra.textContent = fmt(Math.round(o.v))) });
+  }
+  const max = Math.max(r.X, r.M);
+  gsap.set("#barra-tu", { width: `${(r.X / max) * 100}%` });
+  gsap.set("#barra-media", { width: `${(r.M / max) * 100}%` });
+  gsap.set("#barra-pulgar", { width: `${Math.min(r.Q, 100)}%` });
+  if (reduceMotion) return;
+
+  // Barras «Tú» vs «Media mundial» crecen con el scroll (scrub)
+  gsap.from("#barra-tu, #barra-media", {
+    scaleX: 0, stagger: 0.2, ease: "none",
+    scrollTrigger: { trigger: "#mundo .barras", start: "top 85%", end: "top 40%", scrub: 1 },
+  });
+  gsap.from("#barra-pulgar, #piernas .barra-comparacion--media", {
+    scaleX: 0, ease: "power2.out", duration: 1, stagger: 0.2,
+    scrollTrigger: { trigger: "#piernas", start: "top 60%", toggleActions: "play none none reverse" },
+  });
+  gsap.fromTo(".escalera__fila", { x: -40, opacity: 0 }, {
+    x: 0, opacity: 1, stagger: 0.06, duration: 0.5,
+    scrollTrigger: { trigger: "#escalera", start: "top 80%", toggleActions: "play none none reverse" },
+  });
+  gsap.from("#resultado .carne", {
+    rotate: -25, y: 120, opacity: 0, duration: 1, ease: "back.out(1.4)",
+    scrollTrigger: { trigger: "#resultado .carne", start: "top 90%", toggleActions: "play none none reverse" },
+  });
+}
+
+/* ---------------------------------------------------------
+   9. Compartir
+   --------------------------------------------------------- */
+$("#compartir").addEventListener("click", async () => {
+  const texto = `Mi pulgar ha scrolleado ${$("#r-x").textContent} km. ¿Y el tuyo? · infinite scroll`;
+  try {
+    if (navigator.share) await navigator.share({ title: "infinite scroll", text: texto, url: location.href });
+    else { await navigator.clipboard.writeText(`${texto} ${location.href}`); $("#compartir").textContent = "¡Copiado! ✓"; }
+  } catch { /* el usuario canceló */ }
+});
+
+window.addEventListener("load", () => ScrollTrigger.refresh());
