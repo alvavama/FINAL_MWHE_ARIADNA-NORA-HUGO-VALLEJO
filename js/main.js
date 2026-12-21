@@ -120,7 +120,22 @@ function animarHero() {
   gsap.timeline()
     .from(".hero-titulo span", { yPercent: 110, opacity: 0, duration: 0.9, stagger: 0.12, ease: "power4.out" })
     .from("#inicio .cuerpo, #inicio .glass, #inicio .burbuja", { y: 30, opacity: 0, duration: 0.6, stagger: 0.08 }, "-=0.5")
-    .from("#inicio .deco", { scale: 0, opacity: 0, duration: 0.5, stagger: 0.05, ease: "back.out(2)" }, "-=0.6");
+    .add(confeti, "-=0.6");
+}
+
+// Los emojis y pegatinas del hero caen como confeti desde arriba hasta su sitio, girando y creciendo
+function confeti() {
+  const tl = gsap.timeline();
+  $$("#inicio .deco").forEach((d, i) => {
+    const salida = d.getBoundingClientRect().bottom + gsap.utils.random(60, 240); // hasta quedar fuera por arriba
+    const t = i * 0.07 + gsap.utils.random(0, 0.3), dur = gsap.utils.random(1.3, 2.1);
+    tl.from(d, { y: -salida, duration: dur, ease: "back.out(1.1)" }, t)
+      .from(d, { x: gsap.utils.random(-180, 180), duration: dur, ease: "sine.out" }, t)
+      .from(d, { rotation: gsap.utils.random(-540, 540), duration: dur, ease: "power2.out" }, t)
+      .from(d, { scale: 0.2, duration: dur * 0.6, ease: "back.out(2)" }, t)
+      .from(d, { opacity: 0, duration: 0.2 }, t);
+  });
+  return tl;
 }
 
 const mm = gsap.matchMedia();
