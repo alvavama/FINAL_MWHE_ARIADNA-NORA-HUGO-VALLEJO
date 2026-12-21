@@ -1,4 +1,4 @@
-# prueba_MWHE_ARIADNA-NORA-HUGO-VALLEJO
+# hugo_MWHE_ARIADNA-NORA-HUGO-VALLEJO
 
 Prototipo funcional de la web, con el estilo visual del frame «Desktop · web» de Figma (MWHE_FINAL)
 y el contenido de la página INFROMACIÓN (TEXTOS · INTRODUCCIÓN, PREGUNTAS PARA LA CALCULADORA,
