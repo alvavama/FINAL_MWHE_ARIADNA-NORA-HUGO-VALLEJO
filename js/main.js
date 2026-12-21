@@ -8,7 +8,7 @@
 gsap.registerPlugin(ScrollTrigger);
 
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const fmt = (n, dec = 0) => new Intl.NumberFormat("es-ES", { maximumFractionDigits: dec, minimumFractionDigits: dec }).format(n);
+const fmt = (n, dec = 0) => new Intl.NumberFormat("es-ES", { maximumFractionDigits: dec, minimumFractionDigits: dec, useGrouping: "always" }).format(n);
 const $ = (sel, ctx = document) => ctx.querySelector(sel);
 const $$ = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
 
@@ -372,7 +372,7 @@ function mostrarResultado(r) {
     const li = document.createElement("li");
     li.className = "escalera__fila" + (i <= idx ? " is-superado" : i === idx + 1 ? " is-siguiente" : " is-lejos");
     const km = document.createElement("span");
-    km.className = "font-semibold text-azul-scroll";
+    km.className = "font-medium text-azul-scroll";
     km.textContent = `${fmt(d.km, d.km < 10 ? 1 : 0)} km`;
     const txt = document.createElement("span");
     txt.textContent = `${i <= idx ? "✓ " : ""}${d.txt}${d.ref ? ` [${d.ref}]` : ""}`;
