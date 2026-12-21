@@ -21,7 +21,7 @@ if (!reduceMotion) {
   lenis.on("scroll", ScrollTrigger.update);
   gsap.ticker.add((time) => lenis.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);
-  lenis.stop(); // bloqueado hasta aceptar el captcha
+  lenis.stop(); // bloqueado hasta marcar el captcha
 }
 
 function irA(destino, opciones = {}) {
@@ -37,28 +37,31 @@ function irA(destino, opciones = {}) {
 const entrada = $("#entrada");
 const casillaBtn = $("#captcha-casilla");
 const casilla = $(".captcha__casilla", casillaBtn);
-const aceptar = $("#entrada-aceptar");
+let entrando = false;
 
 casillaBtn.addEventListener("click", () => {
-  if (casillaBtn.getAttribute("aria-pressed") === "true") return;
+  if (entrando) return; // evita lanzar la entrada dos veces con clics repetidos
+  entrando = true;
   casilla.classList.add("is-pensando");
   setTimeout(() => {
     casilla.classList.remove("is-pensando");
     casilla.classList.add("is-ok");
     casillaBtn.setAttribute("aria-pressed", "true");
-    aceptar.disabled = false;
-    aceptar.focus();
+    setTimeout(entrarAlHero, 700); // deja ver el tick verde antes de entrar
   }, reduceMotion ? 0 : 900);
 });
 
-aceptar.addEventListener("click", () => {
+function entrarAlHero() {
   document.body.classList.remove("bloqueado");
+  if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
+  else window.scrollTo(0, 0);
+  $("#inicio").focus({ preventScroll: true });
   gsap.to(entrada, {
     autoAlpha: 0, duration: reduceMotion ? 0 : 0.6, ease: "power2.out",
     onComplete: () => { entrada.hidden = true; lenis?.start(); ScrollTrigger.refresh(); },
   });
   animarHero();
-});
+}
 
 /* ---------------------------------------------------------
    3. Menú responsive + anclas con Lenis + item activo
