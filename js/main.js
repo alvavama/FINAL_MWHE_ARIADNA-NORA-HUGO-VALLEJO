@@ -440,7 +440,15 @@ async function animarGlobo(r, idx) {
     gsap.to(cam, { th: lon, ph: 90 - lat, d: distancia, duration: 1.8, ease: "power3.inOut", onUpdate: ponerCamara });
     const t = { v: ruta.ini - 0.03 };
     // expo.out: el trazo sale disparado y frena al llegar
-    gsap.to(t, { v: fin, duration: 2.6, delay: 0.5, ease: "expo.out", onUpdate: () => (globo.currentTime = t.v) });
+    gsap.to(t, {
+      v: fin, duration: 2.6, delay: 0.5, ease: "expo.out", onUpdate: () => (globo.currentTime = t.v),
+      // con el trazo completo, un destello recorre la ruta una y otra vez
+      onComplete: () => {
+        if (parcial) return;
+        const u = { v: fin };
+        gsap.to(u, { v: fin + datos.destello, duration: 2.4, ease: "power1.inOut", repeat: -1, repeatDelay: 0.8, onUpdate: () => (globo.currentTime = u.v) });
+      },
+    });
   };
   ScrollTrigger.create({ trigger: globo, start: "top 75%", once: true, onEnter: arrancar });
 }
