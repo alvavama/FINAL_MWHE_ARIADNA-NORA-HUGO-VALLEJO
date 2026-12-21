@@ -42,13 +42,9 @@ let entrando = false;
 casillaBtn.addEventListener("click", () => {
   if (entrando) return; // evita lanzar la entrada dos veces con clics repetidos
   entrando = true;
-  casilla.classList.add("is-pensando");
-  setTimeout(() => {
-    casilla.classList.remove("is-pensando");
-    casilla.classList.add("is-ok");
-    casillaBtn.setAttribute("aria-pressed", "true");
-    setTimeout(entrarAlHero, 700); // deja ver el tick verde antes de entrar
-  }, reduceMotion ? 0 : 900);
+  casilla.classList.add("is-ok");
+  casillaBtn.setAttribute("aria-pressed", "true");
+  entrarAlHero(); // sin esperas: el confeti arranca con el clic
 });
 
 function entrarAlHero() {
@@ -57,7 +53,7 @@ function entrarAlHero() {
   else window.scrollTo(0, 0);
   $("#inicio").focus({ preventScroll: true });
   gsap.to(entrada, {
-    autoAlpha: 0, duration: reduceMotion ? 0 : 0.6, ease: "power2.out",
+    autoAlpha: 0, duration: reduceMotion ? 0 : 0.35, ease: "power2.out",
     onComplete: () => { entrada.hidden = true; lenis?.start(); ScrollTrigger.refresh(); },
   });
   animarHero();
@@ -120,7 +116,22 @@ function animarHero() {
   gsap.timeline()
     .from(".hero-titulo span", { yPercent: 110, opacity: 0, duration: 0.9, stagger: 0.12, ease: "power4.out" })
     .from("#inicio .cuerpo, #inicio .glass, #inicio .burbuja", { y: 30, opacity: 0, duration: 0.6, stagger: 0.08 }, "-=0.5")
-    .from("#inicio .deco", { scale: 0, opacity: 0, duration: 0.5, stagger: 0.05, ease: "back.out(2)" }, "-=0.6");
+    .add(confeti, 0); // a la vez que el título, desde el primer instante
+}
+
+// Los emojis y pegatinas del hero caen como confeti desde arriba hasta su sitio, girando y creciendo
+function confeti() {
+  const tl = gsap.timeline();
+  $$("#inicio .deco").forEach((d, i) => {
+    const salida = d.getBoundingClientRect().bottom + gsap.utils.random(60, 240); // hasta quedar fuera por arriba
+    const t = i * 0.07 + gsap.utils.random(0, 0.3), dur = gsap.utils.random(1.3, 2.1);
+    tl.from(d, { y: -salida, duration: dur, ease: "back.out(1.1)" }, t)
+      .from(d, { x: gsap.utils.random(-180, 180), duration: dur, ease: "sine.out" }, t)
+      .from(d, { rotation: gsap.utils.random(-540, 540), duration: dur, ease: "power2.out" }, t)
+      .from(d, { scale: 0.2, duration: dur * 0.6, ease: "back.out(2)" }, t)
+      .from(d, { opacity: 0, duration: 0.2 }, t);
+  });
+  return tl;
 }
 
 const mm = gsap.matchMedia();
@@ -415,7 +426,8 @@ async function animarGlobo(r, idx) {
   const p = parcial ? Math.min(1, r.X / ESCALERA[1].km) : 1;
   const medio = ruta.nombre === "La vuelta al mundo" ? [datos.madrid[0], 15] : puntoMedio(datos.madrid, [ruta.lon, ruta.lat]);
   const [lon, lat] = [medio[0], medio[1] * 0.6]; // mirar menos «desde arriba» para que se vean los dos extremos
-  const distancia = ruta.largo < 0.12 ? 3.6 : ruta.largo < 0.7 ? 4.2 : ruta.largo > 3 ? 5.2 : 4.8;
+  // con fov 30° el globo (radio 1) y el trazo elevado (hasta 1,2) caben desde ~5 m; más cerca se corta por arriba y abajo
+  const distancia = ruta.largo < 0.12 ? 4.6 : ruta.largo < 0.7 ? 5 : 5.4;
   $("#globo-pie").textContent = `Madrid → ${ruta.nombre}${parcial ? ` (${Math.round(p * 100)} %)` : ""} · arrástralo para girarlo.`;
 
   globo.animationName = "rutas";
