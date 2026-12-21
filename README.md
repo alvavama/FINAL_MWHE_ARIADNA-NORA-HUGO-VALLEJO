@@ -12,7 +12,7 @@ Abre la carpeta en VS Code y lanza `index.html` con **Live Server** (el modelo 3
 - `css/styles.css` · estilos propios con `@layer base / components / utilities` y `@keyframes`.
 - `js/main.js` · Lenis + GSAP ScrollTrigger, captcha de entrada, menú, cuestionario, cálculo y resultado.
 - `assets/img` · imágenes exportadas del Figma (gatos, like, carpeta, carné, copy/paste).
-- `assets/cursor` · cursores pixel (flecha, mano, reloj).
+- `assets/cursor` · cursores pixel (flecha, mano, reloj y reloj-noche para la carga en oscuro).
 - `models/globo.glb` · globo 3D generado por el equipo con `tools/generar_globo.js` (mapa Natural Earth, dominio público).
 
 ## Recorrido (arquitectura de la info)

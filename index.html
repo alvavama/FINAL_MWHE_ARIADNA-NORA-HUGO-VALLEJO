@@ -28,6 +28,16 @@
       --color-tinta: #5F5F66;
       --color-negro: #000000;
       --color-blanco: #FFFFFF;
+      --color-superficie: #FFFFFF;
+      --color-superficie-alta: #F6F6F8;
+      --color-borde: #D9D9DE;
+
+      /* Modo oscuro (del cuestionario a los créditos): los aplica la clase .noche en styles.css */
+      --color-noche-fondo: #000000;
+      --color-noche-superficie: #1C1C1E;
+      --color-noche-superficie-alta: #2C2C2E;
+      --color-noche-pista: #3A3A3C;
+      --color-noche-tinta: #A1A1A8;
 
       /* Tipografías */
       --font-titulo: "Inter Tight", "Inter", system-ui, sans-serif;
@@ -56,7 +66,7 @@
   <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js"></script>
 </head>
 
-<body class="bloqueado bg-blanco font-sans text-negro antialiased">
+<body class="bloqueado font-sans text-negro antialiased">
   <a class="sr-only-focusable fixed left-4 top-4 z-[100] rounded-pill bg-azul-scroll px-4 py-2 text-blanco" href="#contexto">Saltar al contenido</a>
 
   <div class="fondo-puntos" aria-hidden="true"></div>
@@ -292,7 +302,7 @@
         <div class="datos-progreso h-full w-full origin-left scale-x-0 bg-azul-scroll"></div>
       </div>
 
-      <p class="mt-12 px-5 text-center"><a href="#cuestionario" class="glass">¿Y tú? Estás a un scroll de averiguarlo <span class="rebote" aria-hidden="true">↓</span></a></p>
+      <p class="datos-cta mt-12 px-5 text-center"><a href="#cuestionario" class="glass">¿Y tú? Estás a un scroll de averiguarlo <span class="rebote" aria-hidden="true">↓</span></a></p>
     </section>
 
     <!-- =====================================================
@@ -300,7 +310,7 @@
          ===================================================== -->
 
     <!-- 05 · CUESTIONARIO -->
-    <section id="cuestionario" class="relative grid min-h-svh place-items-center overflow-hidden px-5 py-28" data-seccion="cuestionario">
+    <section id="cuestionario" class="noche relative grid min-h-svh place-items-center overflow-hidden px-5 py-28" data-seccion="cuestionario">
       <form id="calculadora" class="relative z-10 w-full max-w-3xl" novalidate>
         <p class="nota mb-6 text-center" aria-live="polite"><span id="cuestionario-contador">pregunta 1 de 7</span></p>
 
@@ -399,7 +409,7 @@
     </section>
 
     <!-- 06 · PANTALLA DE CARGA -->
-    <section id="carga" class="relative grid min-h-svh place-items-center overflow-hidden px-5 py-28 text-center" data-seccion="cuestionario" hidden aria-labelledby="carga-titulo">
+    <section id="carga" class="noche relative grid min-h-svh place-items-center overflow-hidden px-5 py-28 text-center" data-seccion="cuestionario" hidden aria-labelledby="carga-titulo">
       <div class="relative z-10 flex flex-col items-center">
         <h2 id="carga-titulo" class="titular">Estamos calculando tus kilómetros…</h2>
         <div class="barra-pista mt-8 w-[min(600px,85vw)]" role="progressbar" aria-label="Progreso del cálculo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="carga-barra">
@@ -411,7 +421,7 @@
       <div class="alerta-ios absolute bottom-[8%] right-[5%] hidden rotate-[4deg] md:block" aria-hidden="true">
         <p class="px-6 pt-5 text-cuerpo font-medium">Límite de tiempo</p>
         <p class="px-6 pb-4 pt-2 text-cuerpo">Has llegado a tu límite de hoy. Hace cuatro horas.</p>
-        <p class="border-t border-[#c9c9cf] py-3 text-azul-scroll">Ignorar, como siempre</p>
+        <p class="border-t border-borde py-3 text-azul-scroll">Ignorar, como siempre</p>
       </div>
       <span class="deco left-[28%] top-[16%] hidden md:block" style="--r:-14deg" aria-hidden="true">😂</span>
       <span class="deco right-[28%] top-[14%] hidden md:block" style="--r:10deg" aria-hidden="true">💯</span>
@@ -424,7 +434,7 @@
          ===================================================== -->
 
     <!-- R1 · TU RESULTADO -->
-    <section id="resultado" class="relative overflow-hidden px-5 py-28 text-center md:px-[8vw]" data-seccion="resultado" hidden aria-live="polite">
+    <section id="resultado" class="noche relative overflow-hidden px-5 py-28 text-center md:px-[8vw]" data-seccion="resultado" hidden aria-live="polite">
       <p class="km-gigante mt-2"><span id="r-x">0</span>&nbsp;km</p>
       <p class="cuerpo mx-auto mt-5 max-w-3xl">Es lo que ha recorrido tu pulgar: unos <strong><span id="r-d">0</span> metros al día</strong>, durante <span class="r-n">0</span>.</p>
 
@@ -441,10 +451,10 @@
 
       <span class="deco left-[6%] top-[10%] hidden md:block" style="--r:-8deg; --t:7rem" aria-hidden="true">💯</span>
       <span class="deco right-[7%] top-[8%] hidden md:block" style="--r:10deg; --t:6rem" aria-hidden="true">😂</span>
-      <span class="deco right-[10%] top-[34%] w-[110px] hidden lg:block latido" aria-hidden="true"><img src="assets/img/like.png" alt=""></span>
+      <span class="deco right-[10%] top-[34%] w-[110px] hidden lg:block latido deco--like" aria-hidden="true"><img src="assets/img/like.png" alt=""></span>
     </section>
 
-    <section id="mapa" class="relative overflow-hidden px-5 py-28 md:px-[8vw]" data-seccion="resultado" hidden>
+    <section id="mapa" class="noche relative overflow-hidden px-5 py-28 md:px-[8vw]" data-seccion="resultado" hidden>
       <div class="mx-auto max-w-6xl">
         <h2 class="titular max-w-4xl">Con <span class="r-x-texto">0</span> km podrías haber ido <span id="r-destino">…</span>. Sin levantar el dedo.</h2>
         <p class="cuerpo mt-6 max-w-3xl" id="r-siguiente"></p>
@@ -471,7 +481,7 @@
     </section>
 
     <!-- R2 · TÚ VS. EL MUNDO -->
-    <section id="mundo" class="relative overflow-hidden px-5 py-28 md:px-[8vw]" data-seccion="resultado" hidden>
+    <section id="mundo" class="noche relative overflow-hidden px-5 py-28 md:px-[8vw]" data-seccion="resultado" hidden>
       <div class="mx-auto max-w-6xl">
         <h2 class="titular max-w-4xl" id="r-mundo-titular"></h2>
         <p class="cuerpo mt-6 max-w-3xl">La media mundial<sup><a href="#f8">[8]</a></sup> habría scrolleado <strong><span id="r-m">0</span> km</strong> en tus <span class="r-n">0</span>. Tú llevas <strong><span class="r-x-texto">0</span> km</strong>.</p>
@@ -491,7 +501,7 @@
     </section>
 
     <!-- R3 · TU PULGAR VS. TUS PIERNAS -->
-    <section id="piernas" class="relative overflow-hidden px-5 py-28 md:px-[8vw]" data-seccion="resultado" hidden>
+    <section id="piernas" class="noche relative overflow-hidden px-5 py-28 md:px-[8vw]" data-seccion="resultado" hidden>
       <div class="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.2fr_1fr]">
         <div>
           <h2 class="titular">En estos <span class="r-n">0</span> has andado unos <span id="r-a">0</span> km. Tu pulgar, <span class="r-x-texto">0</span>.</h2>
@@ -517,7 +527,7 @@
     <!-- R4 · TU PULGAR EN EL MAPA -->
 
     <!-- CRÉDITOS -->
-    <section id="creditos" class="relative overflow-hidden px-5 py-28 md:px-[8vw]" data-seccion="creditos">
+    <section id="creditos" class="noche relative overflow-hidden px-5 py-28 md:px-[8vw]" data-seccion="creditos">
       <div class="mx-auto max-w-6xl">
         <h2 class="text-center text-display font-medium leading-none tracking-[-.02em]">créditos.</h2>
         <p class="cuerpo mx-auto mt-8 max-w-2xl text-center">Hecho por Hugo, Ari, Nora y Álvaro.</p>

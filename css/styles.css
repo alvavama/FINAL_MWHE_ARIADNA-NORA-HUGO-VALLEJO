@@ -12,7 +12,9 @@
     /* cursores pixel estilo 2000s */
     --cursor-flecha: url("../assets/cursor/flecha.svg") 1 1;
     --cursor-mano: url("../assets/cursor/mano.svg") 10 1;
-    --cursor-reloj: url("../assets/cursor/reloj.png") 11 16;
+
+    /* 0 = claro · 1 = oscuro. Lo mueve GSAP con el scroll entre los datos y el cuestionario */
+    --noche: 0;
   }
 
   strong { font-weight: 500; }
@@ -25,6 +27,7 @@
   body {
     cursor: var(--cursor-flecha), auto;
     overflow-x: clip;
+    background-color: color-mix(in srgb, var(--color-noche-fondo) calc(var(--noche) * 100%), var(--color-blanco));
   }
 
   a, button, label, [role="button"], .opcion {
@@ -37,7 +40,7 @@
 
   body.cargando,
   body.cargando * {
-    cursor: var(--cursor-reloj), progress;
+    cursor: url("../assets/cursor/reloj-noche.png") 11 16, progress; /* la carga siempre es oscura */
   }
 
   :focus-visible {
@@ -181,8 +184,8 @@
   .ventana {
     position: relative;
     overflow: hidden;
-    background: #fff;
-    border: 1px solid #d9d9de;
+    background: var(--color-superficie);
+    border: 1px solid var(--color-borde);
     border-radius: var(--radius-ventana);
     box-shadow: 0 14px 34px rgb(0 0 0 / .18);
   }
@@ -192,8 +195,8 @@
     align-items: center;
     justify-content: center;
     height: 40px;
-    background: #f6f6f8;
-    border-bottom: 1px solid #ececf0;
+    background: var(--color-superficie-alta);
+    border-bottom: 1px solid var(--color-borde);
   }
   .ventana__barra::before {
     content: "";
@@ -349,8 +352,8 @@
 
   .alerta-ios {
     width: 300px;
-    background: #fff;
-    border: 1px solid #e6e6ea;
+    background: var(--color-superficie);
+    border: 1px solid var(--color-borde);
     border-radius: 28px;
     box-shadow: 0 12px 36px rgb(0 0 0 / .2);
     text-align: center;
@@ -382,7 +385,7 @@
     padding: .8rem 1.2rem;
     border: 1px solid var(--color-gris-niebla);
     border-radius: 12px;
-    background: #fff;
+    background: var(--color-superficie);
     transition: background-color .3s, border-color .3s;
   }
   .escalera__fila.is-superado { background: #eaf3ff; border-color: #bfdcff; }
@@ -393,6 +396,69 @@
   /* ---------- fuentes ---------- */
   .fuentes li { scroll-margin-top: 120px; }
   .fuentes li:target { background: #eaf3ff; border-radius: 6px; }
+
+  /* ---------- modo oscuro ----------
+     .noche → secciones del cuestionario a los créditos (redefine los tokens)
+     .es-noche → en el body cuando el fondo ya es oscuro (menú fijo) */
+  .noche {
+    --color-superficie: var(--color-noche-superficie);
+    --color-superficie-alta: var(--color-noche-superficie-alta);
+    --color-borde: var(--color-noche-pista);
+    --color-gris-niebla: var(--color-noche-pista);
+    --color-punto: #5a5a5e;
+    --color-tinta: var(--color-noche-tinta);
+    color: var(--color-blanco);
+  }
+  .noche ::selection { background: #0a5fcc; color: #fff; }
+
+  .noche .glass {
+    color: #fff;
+    border-color: #6ab2e9a3;
+    background: linear-gradient(180deg, #0a56b8, #0a5fcc 60%, #2b84f0);
+    box-shadow: 0 6.3px 13.5px rgb(10 129 255 / .35), inset 0 2.7px 4.5px rgb(184 219 255 / .4), inset 0 -2.7px 5.4px rgb(184 219 255 / .4);
+  }
+  .noche .glass--opcion {
+    border-color: #578ecb99;
+    background: rgb(255 255 255 / .1);
+    box-shadow: 0 4px 14px rgb(10 129 255 / .14), inset 0 2.7px 4.5px rgb(184 219 255 / .16), inset 0 -2.7px 5.4px rgb(184 219 255 / .12);
+  }
+  .noche .glass--opcion:hover { background: rgb(255 255 255 / .16); }
+  .noche .glass--opcion[aria-pressed="true"] {
+    border-color: #6ab2e9a3;
+    background: linear-gradient(180deg, #0a56b8, #0a5fcc 60%, #2b84f0);
+  }
+
+  .noche .carne { color: #000; } /* el carné es un objeto físico: sigue blanco */
+  .noche .escalera__fila.is-superado { background: rgb(10 129 255 / .18); border-color: rgb(10 129 255 / .5); }
+  .noche .escalera__fila.is-siguiente { border-color: var(--color-azul-scroll); }
+  .noche .escalera__fila.is-lejos { color: #8e8e96; }
+  .noche .fuentes li:target { background: rgb(10 129 255 / .22); }
+
+  /* el corazón del like es transparente: blanco detrás para que no salga negro */
+  .deco--like::before {
+    content: "";
+    position: absolute;
+    left: 24%;
+    top: 32%;
+    width: 52%;
+    height: 32%;
+    rotate: 12deg;
+    background: #fff;
+  }
+  .deco--like img { position: relative; }
+
+  .menu, .menu__link { transition: background-color .4s, border-color .4s, color .4s, box-shadow .4s, transform .2s; }
+  .es-noche .menu {
+    background: rgb(28 28 30 / .72);
+    border-color: var(--color-noche-pista);
+    box-shadow: 0 10px 30px rgb(0 0 0 / .5), inset 0 1px 0 rgb(255 255 255 / .08);
+  }
+  .es-noche .menu__link { color: #fff; }
+  .es-noche .menu__link:hover { background: rgb(255 255 255 / .12); }
+  .es-noche .menu__link[aria-current="true"] { background: rgb(255 255 255 / .16); box-shadow: none; }
+  .es-noche .menu__link--cta,
+  .es-noche .menu__link--cta:hover,
+  .es-noche .menu__link--cta[aria-current="true"] { background: var(--color-azul-scroll); }
 }
 
 @layer utilities {
