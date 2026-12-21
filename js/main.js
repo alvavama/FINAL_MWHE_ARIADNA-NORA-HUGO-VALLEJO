@@ -394,8 +394,55 @@ function mostrarResultado(r) {
   ScrollTrigger.refresh();
   vigilarSecciones();
   animarResultado(r);
+  animarGlobo(r, idx);
   irA("#resultado", { duration: 1.2 });
   // en adelante el cuestionario y la carga no hacen falta para volver a bajar
+}
+
+/* ---------------------------------------------------------
+   9. Globo 3D: un trazo sale de Madrid y llega hasta donde ha llegado tu pulgar
+   models/globo.glb trae una animación «rutas» con un tramo por escalón de ESCALERA (lo genera tools/generar_globo.js);
+   en vez de reproducirla, movemos su currentTime con GSAP para dar un ease-out fuerte.
+   --------------------------------------------------------- */
+const globo = $("#globo");
+const rutasGlobo = fetch("models/rutas.json").then((res) => res.json());
+globo.addEventListener("progress", (e) => { $("#globo-porcentaje").textContent = `${Math.round(e.detail.totalProgress * 100)} %`; });
+globo.addEventListener("load", () => ($("#globo-carga").hidden = true));
+globo.addEventListener("error", () => { $("#globo-carga").textContent = "No se ha podido cargar el globo."; });
+
+// punto medio (lon, lat) entre dos puntos de la esfera, para centrar la cámara en la ruta
+function puntoMedio([lon1, lat1], [lon2, lat2]) {
+  const v = (lon, lat) => [Math.cos(lat * Math.PI / 180) * Math.sin(lon * Math.PI / 180), Math.sin(lat * Math.PI / 180), Math.cos(lat * Math.PI / 180) * Math.cos(lon * Math.PI / 180)];
+  const [a, b] = [v(lon1, lat1), v(lon2, lat2)], m = a.map((x, i) => x + b[i]);
+  return [Math.atan2(m[0], m[2]) * 180 / Math.PI, Math.atan2(m[1], Math.hypot(m[0], m[2])) * 180 / Math.PI];
+}
+
+async function animarGlobo(r, idx) {
+  const datos = await rutasGlobo;
+  if (!globo.loaded) await new Promise((ok) => globo.addEventListener("load", ok, { once: true }));
+  // idx = último escalón superado: 1-8 → Toledo…Tokio (rutas 0-7), 9-10 → vuelta al mundo (ruta 8); antes de Toledo, tramo parcial hacia Toledo
+  const parcial = idx < 1;
+  const ruta = datos.rutas[parcial ? 0 : Math.min(idx, 9) - 1];
+  const p = parcial ? Math.min(1, r.X / ESCALERA[1].km) : 1;
+  const medio = ruta.nombre === "La vuelta al mundo" ? [datos.madrid[0], 15] : puntoMedio(datos.madrid, [ruta.lon, ruta.lat]);
+  const [lon, lat] = [medio[0], medio[1] * 0.6]; // mirar menos «desde arriba» para que se vean los dos extremos
+  const distancia = ruta.largo < 0.12 ? 3.6 : ruta.largo < 0.7 ? 4.2 : ruta.largo > 3 ? 5.2 : 4.8;
+  $("#globo-pie").textContent = `Madrid → ${ruta.nombre}${parcial ? ` (${Math.round(p * 100)} %)` : ""} · arrástralo para girarlo.`;
+
+  globo.animationName = "rutas";
+  await globo.updateComplete; // sin esto la animación aún no existe y currentTime no hace nada
+  globo.pause();
+  const fin = ruta.ini + datos.duracion * p, cam = { th: 0, ph: 75, d: 4.6 };
+  const ponerCamara = () => (globo.cameraOrbit = `${cam.th}deg ${cam.ph}deg ${cam.d}m`);
+  const arrancar = () => {
+    if (reduceMotion) { Object.assign(cam, { th: lon, ph: 90 - lat, d: distancia }); ponerCamara(); globo.currentTime = fin; return; }
+    globo.currentTime = ruta.ini - 0.03; // todo el trazo aún apagado
+    gsap.to(cam, { th: lon, ph: 90 - lat, d: distancia, duration: 1.8, ease: "power3.inOut", onUpdate: ponerCamara });
+    const t = { v: ruta.ini - 0.03 };
+    // expo.out: el trazo sale disparado y frena al llegar
+    gsap.to(t, { v: fin, duration: 2.6, delay: 0.5, ease: "expo.out", onUpdate: () => (globo.currentTime = t.v) });
+  };
+  ScrollTrigger.create({ trigger: globo, start: "top 75%", once: true, onEnter: arrancar });
 }
 
 function animarResultado(r) {

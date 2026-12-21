@@ -1,0 +1,72 @@
+{
+ "madrid": [
+  -3.7,
+  40.4
+ ],
+ "duracion": 2,
+ "rutas": [
+  {
+   "nombre": "Toledo",
+   "lon": -4.02,
+   "lat": 39.86,
+   "ini": 0.2,
+   "largo": 0.0103
+  },
+  {
+   "nombre": "Valencia",
+   "lon": -0.38,
+   "lat": 39.47,
+   "ini": 2.6,
+   "largo": 0.0473
+  },
+  {
+   "nombre": "Barcelona",
+   "lon": 2.17,
+   "lat": 41.39,
+   "ini": 5,
+   "largo": 0.0793
+  },
+  {
+   "nombre": "París",
+   "lon": 2.35,
+   "lat": 48.85,
+   "ini": 7.3999999999999995,
+   "largo": 0.1654
+  },
+  {
+   "nombre": "Berlín",
+   "lon": 13.4,
+   "lat": 52.52,
+   "ini": 9.799999999999999,
+   "largo": 0.2935
+  },
+  {
+   "nombre": "Moscú",
+   "lon": 37.62,
+   "lat": 55.75,
+   "ini": 12.2,
+   "largo": 0.5402
+  },
+  {
+   "nombre": "Nueva York",
+   "lon": -74,
+   "lat": 40.7,
+   "ini": 14.599999999999998,
+   "largo": 0.9055
+  },
+  {
+   "nombre": "Tokio",
+   "lon": 139.7,
+   "lat": 35.7,
+   "ini": 17,
+   "largo": 1.6894
+  },
+  {
+   "nombre": "La vuelta al mundo",
+   "lon": -3.7,
+   "lat": 0,
+   "ini": 19.4,
+   "largo": 6.2832
+  }
+ ]
+}
