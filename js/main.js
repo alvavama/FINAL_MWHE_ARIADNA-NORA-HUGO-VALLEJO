@@ -209,7 +209,7 @@ function mostrarPregunta(i, dir = 1) {
     actual.hidden = true;
     nueva.hidden = false;
     paso = i;
-    contador.textContent = `05 · cuestionario · pregunta ${i + 1} de ${preguntas.length}`;
+    contador.textContent = `pregunta ${i + 1} de ${preguntas.length}`;
     atras.hidden = i === 0;
     $$(".progreso-pregunta", progreso).forEach((b, k) => b.classList.toggle("is-hecha", k <= i));
     if (!reduceMotion) gsap.from(nueva, { x: 60 * dir, opacity: 0, duration: 0.4, ease: "power2.out" });
