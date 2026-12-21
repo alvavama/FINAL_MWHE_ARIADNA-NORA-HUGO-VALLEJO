@@ -362,7 +362,7 @@ function mostrarResultado(r) {
     $("#r-siguiente").textContent = `Y ya vas por el ${pct} % del camino ${sig.frase.startsWith("de ") ? "hasta " + sig.frase.replace(/^de Madrid a /, "") : "para " + sig.frase}.`;
   }
   $("#r-k").textContent = fmt(r.K, r.K < 10 ? 1 : 0);
-  $("#r-luna").textContent = r.K > 0 ? fmt(Math.round(new Date().getFullYear() + (LUNA_KM - r.X) / r.K)) : "∞";
+  $("#r-luna").textContent = r.K > 0 ? Math.round(new Date().getFullYear() + (LUNA_KM - r.X) / r.K) : "∞";
 
   const escalera = $("#escalera");
   escalera.innerHTML = "";
