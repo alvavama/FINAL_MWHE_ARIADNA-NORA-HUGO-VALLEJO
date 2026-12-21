@@ -346,33 +346,6 @@
   }
   .progreso-pregunta.is-hecha { background: var(--color-azul-scroll); }
 
-  /* ---------- pantalla de carga con modelo 3D ---------- */
-  .visor {
-    position: relative;
-    width: min(340px, 80vw);
-    aspect-ratio: 340 / 300;
-    border-radius: 24px;
-    background: #f6f6f8;
-    border: 1px dashed #b9b9c2;
-    overflow: hidden;
-  }
-  .visor model-viewer {
-    width: 100%;
-    height: 100%;
-    --poster-color: transparent;
-  }
-  .visor__carga {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-content: center;
-    gap: .75rem;
-    justify-items: center;
-    background: #f6f6f8;
-    transition: opacity .4s;
-  }
-  .visor__carga img { width: 46px; image-rendering: pixelated; animation: girar 1.6s steps(8) infinite; }
-  .visor.is-listo .visor__carga { opacity: 0; pointer-events: none; }
   .barra-pista { height: 8px; border-radius: 4px; background: var(--color-gris-niebla); overflow: hidden; }
   .barra-progreso { height: 100%; width: 0; border-radius: 4px; background: var(--color-azul-scroll); }
 
