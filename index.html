@@ -44,7 +44,7 @@
   <link rel="stylesheet" href="css/styles.css">
 
   <!-- model-viewer (modelo 3D) -->
-  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js"></script>
 </head>
 
 <body class="bloqueado bg-blanco font-sans text-negro antialiased">
@@ -474,10 +474,38 @@
       <span class="deco right-[10%] top-[34%] w-[110px] hidden lg:block latido" aria-hidden="true"><img src="assets/img/like.png" alt=""></span>
     </section>
 
+    <section id="mapa" class="relative overflow-hidden px-5 py-28 md:px-[8vw]" data-seccion="resultado" hidden>
+      <div class="mx-auto max-w-6xl">
+        <p class="etiqueta mb-3">06 · tu pulgar en el mapa</p>
+        <h2 class="titular max-w-4xl">Con <span class="r-x-texto">0</span> km podrías haber ido <span id="r-destino">…</span>. Sin levantar el dedo.</h2>
+        <p class="cuerpo mt-6 max-w-3xl" id="r-siguiente"></p>
+        <p class="cuerpo mt-4 max-w-3xl">A este ritmo (<span id="r-k">0</span> km al año), llegarías a la Luna en el año <strong id="r-luna">…</strong>. Son 384.400 km<sup><a href="#f12">[12]</a></sup>.</p>
+
+        <!-- Globo 3D: el trazo desde Madrid depende del resultado (se pinta en main.js) -->
+        <figure class="mt-12">
+          <model-viewer id="globo" src="models/globo.glb" alt="Globo terráqueo azul con un trazo que sale de Madrid y llega hasta donde ha llegado tu pulgar"
+            camera-controls disable-zoom disable-pan interaction-prompt="none" shadow-intensity="0" field-of-view="30deg"
+            camera-target="0m 0m 0m" camera-orbit="0deg 75deg 4.6m" min-camera-orbit="auto 25deg 2.2m" max-camera-orbit="auto 155deg 6m"
+            class="block h-[clamp(360px,80vw,640px)] w-full cursor-grab bg-transparent active:cursor-grabbing" style="--poster-color: transparent; touch-action: pan-y;">
+            <p slot="progress-bar" class="nota absolute inset-x-0 top-1/2 text-center" id="globo-carga">cargando el globo… <span id="globo-porcentaje">0 %</span></p>
+          </model-viewer>
+          <figcaption class="nota mt-2 text-center" id="globo-pie">Arrástralo para girarlo.</figcaption>
+        </figure>
+
+        <ol class="escalera mt-12 grid gap-2" id="escalera" aria-label="Escalera de distancias desde Madrid"></ol>
+
+        <div class="mt-14 flex flex-col gap-4 sm:flex-row">
+          <button type="button" class="glass" id="compartir">Compartir mi resultado ↗</button>
+          <a href="#inicio" class="glass">Volver a scrollear desde el principio ↑</a>
+        </div>
+      </div>
+      <span class="deco right-[6%] top-[8%] hidden md:block" style="--r:-10deg; --t:7rem" aria-hidden="true">🌚</span>
+    </section>
+
     <!-- R2 · TÚ VS. EL MUNDO -->
     <section id="mundo" class="relative overflow-hidden px-5 py-28 md:px-[8vw]" data-seccion="resultado" hidden>
       <div class="mx-auto max-w-6xl">
-        <p class="etiqueta mb-3">06 · tú vs. el mundo</p>
+        <p class="etiqueta mb-3">07 · tú vs. el mundo</p>
         <h2 class="titular max-w-4xl" id="r-mundo-titular"></h2>
         <p class="cuerpo mt-6 max-w-3xl">La media mundial<sup><a href="#f8">[8]</a></sup> habría scrolleado <strong><span id="r-m">0</span> km</strong> en tus <span class="r-n">0</span>. Tú llevas <strong><span class="r-x-texto">0</span> km</strong>.</p>
 
@@ -499,7 +527,7 @@
     <section id="piernas" class="relative overflow-hidden px-5 py-28 md:px-[8vw]" data-seccion="resultado" hidden>
       <div class="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.2fr_1fr]">
         <div>
-          <p class="etiqueta mb-3">07 · tu pulgar vs. tus piernas</p>
+          <p class="etiqueta mb-3">08 · tu pulgar vs. tus piernas</p>
           <h2 class="titular">En estos <span class="r-n">0</span> has andado unos <span id="r-a">0</span> km. Tu pulgar, <span class="r-x-texto">0</span>.</h2>
           <p class="cuerpo mt-6">Una persona da 4.961 pasos al día<sup><a href="#f10">[10]</a></sup>, unos 3,8 km<sup><a href="#f11">[11]</a></sup>. Por cada 100 km de tus piernas, tu pulgar ha hecho <strong><span id="r-q">0</span></strong>.</p>
           <p class="mt-8"><span class="pegatina -rotate-2" id="r-piernas-cierre"></span></p>
@@ -521,22 +549,6 @@
     </section>
 
     <!-- R4 · TU PULGAR EN EL MAPA -->
-    <section id="mapa" class="relative overflow-hidden px-5 py-28 md:px-[8vw]" data-seccion="resultado" hidden>
-      <div class="mx-auto max-w-6xl">
-        <p class="etiqueta mb-3">08 · tu pulgar en el mapa</p>
-        <h2 class="titular max-w-4xl">Con <span class="r-x-texto">0</span> km podrías haber ido <span id="r-destino">…</span>. Sin levantar el dedo.</h2>
-        <p class="cuerpo mt-6 max-w-3xl" id="r-siguiente"></p>
-        <p class="cuerpo mt-4 max-w-3xl">A este ritmo (<span id="r-k">0</span> km al año), llegarías a la Luna en el año <strong id="r-luna">…</strong>. Son 384.400 km<sup><a href="#f12">[12]</a></sup>.</p>
-
-        <ol class="escalera mt-12 grid gap-2" id="escalera" aria-label="Escalera de distancias desde Madrid"></ol>
-
-        <div class="mt-14 flex flex-col gap-4 sm:flex-row">
-          <button type="button" class="glass" id="compartir">Compartir mi resultado ↗</button>
-          <a href="#inicio" class="glass">Volver a scrollear desde el principio ↑</a>
-        </div>
-      </div>
-      <span class="deco right-[6%] top-[8%] hidden md:block" style="--r:-10deg; --t:7rem" aria-hidden="true">🌚</span>
-    </section>
 
     <!-- CRÉDITOS -->
     <section id="creditos" class="relative overflow-hidden px-5 py-28 md:px-[8vw]" data-seccion="creditos">
