@@ -84,7 +84,7 @@ $$('a[href^="#"]').forEach((a) => {
 });
 
 function marcarMenu(clave) {
-  const mapa = { inicio: "#inicio", contexto: "#contexto", datos: "#datos", cuestionario: "#cuestionario", resultado: "#cuestionario", creditos: "#creditos" };
+  const mapa = { inicio: "#inicio", contexto: "#contexto", datos: "#datos", cuestionario: "#cuestionario", resultado: "#cuestionario" };
   $$(".menu__link[href]").forEach((l) => l.setAttribute("aria-current", String(l.getAttribute("href") === mapa[clave])));
 }
 function vigilarSecciones() {
