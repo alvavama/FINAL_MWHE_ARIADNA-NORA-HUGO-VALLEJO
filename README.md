@@ -24,7 +24,7 @@ R2 Tú vs. el mundo → R3 Pulgar vs. piernas → R4 Escalera de distancias → 
 Tailwind v4 + @theme · styles.css con @layer y @keyframes · GSAP timeline, pin + scrub (datos) y
 toggleActions · Lenis sincronizado con ScrollTrigger · modelo .glb con model-viewer y pantalla de carga
 propia · menú responsive con anclas vía Lenis · prefers-reduced-motion · estados hover/focus ·
-mobile first · 2 tipografías (Inter + JetBrains Mono).
+mobile first · 2 tipografías (Inter Tight para títulos + Inter para texto).
 
 ## Decisiones provisionales (a revisar por el equipo)
 - Factor de app P2: TikTok/Shorts = 1, Instagram = 0,8, feeds (X, Threads, Facebook, Pinterest, Reddit) = 0,6; con varias apps se hace la media.

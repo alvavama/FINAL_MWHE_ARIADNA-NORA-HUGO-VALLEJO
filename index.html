@@ -8,10 +8,10 @@
   <meta name="theme-color" content="#0A81FF">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2714%27 fill=%27%230A81FF%27/%3E%3C/svg%3E">
 
-  <!-- Tipografía: Inter -->
+  <!-- Tipografías: Inter Tight (títulos) e Inter (texto) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Inter+Tight:wght@500&display=swap" rel="stylesheet">
 
   <!-- Lenis (scroll suave) -->
   <link rel="stylesheet" href="https://unpkg.com/lenis@1.3.4/dist/lenis.css">
@@ -19,7 +19,7 @@
   <!-- Tailwind v4 · Play CDN -->
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <style type="text/tailwindcss">
-    @theme {
+    @theme static {
       /* Paleta MWHE · tokens */
       --color-azul-scroll: #0A81FF;
       --color-gris-niebla: #E4E3E9;
@@ -30,6 +30,7 @@
       --color-blanco: #FFFFFF;
 
       /* Tipografías */
+      --font-titulo: "Inter Tight", "Inter", system-ui, sans-serif;
       --font-sans: "Inter", -apple-system, "SF Pro Text", system-ui, sans-serif;
 
       /* Tamaños de texto: solo tres. display = hero, km y numerales · titulo = titulares · cuerpo = todo lo demás */
@@ -142,7 +143,7 @@
           <p class="cuerpo lectura mt-8 max-w-xl">En España pasamos <strong>5 h 40 min al día</strong> conectados<sup><a href="#f1">[1]</a></sup>. En TikTok, <strong>1 h 20 min</strong><sup><a href="#f2">[2]</a></sup>.</p>
           <p class="cuerpo lectura mt-5 max-w-xl">En español se propuso «deslizar»<sup><a href="#f3">[3]</a></sup>, pero decimos scrollear. En 2006, Aza Raskin ideó el scroll infinito<sup><a href="#f4">[4]</a></sup> y lo comparó con «cocaína conductual»<sup><a href="#f5">[5]</a></sup>.</p>
 
-          <div class="chat mt-10 flex max-w-md flex-col gap-4" aria-label="Conversación de ejemplo">
+          <div class="chat mt-10 flex max-w-md flex-col gap-4" role="group" aria-label="Conversación de ejemplo">
             <p class="chat__msg self-start"><span class="burbuja">¿sigues despierto?</span></p>
             <p class="chat__msg self-end text-right"><span class="burbuja burbuja--azul">un vídeo más y lo dejo</span><br><span class="nota">Leído 02:47</span></p>
             <p class="chat__msg self-start"><span class="burbuja">eso dijiste ayer 💀</span></p>
@@ -181,7 +182,7 @@
           <span class="seleccion__tirador -left-2 -top-3" aria-hidden="true"></span>
           pulgares cansados.
           <span class="seleccion__tirador -bottom-3 -right-2" aria-hidden="true"></span>
-          <img src="assets/img/copy-paste.png" alt="" aria-hidden="true" class="copiar-pegar absolute -top-20 right-0 w-[160px] md:w-[190px]">
+          <img src="assets/img/copy-paste.png" alt="" class="copiar-pegar absolute -top-20 right-0 w-[160px] md:w-[190px]">
         </span>
       </h2>
       <p class="cuerpo lectura mx-auto mt-10 max-w-3xl">Somos cuatro estudiantes que scrolleamos demasiado. <strong>Infinite Scroll</strong> informa con datos reales y sin sermones.</p>
@@ -429,7 +430,7 @@
       <p class="cuerpo mx-auto mt-5 max-w-3xl">Es lo que ha recorrido tu pulgar: unos <strong><span id="r-d">0</span> metros al día</strong>, durante <span class="r-n">0</span>.</p>
 
       <div class="mt-20 flex flex-col items-center gap-20 md:flex-row md:justify-center md:gap-28">
-        <div class="carne carne--grande text-left md:-rotate-3" aria-label="Tu carné de scroller">
+        <div class="carne carne--grande text-left md:-rotate-3" role="group" aria-label="Tu carné de scroller">
           <img src="assets/img/foto-carne.png" alt="">
           <div>
             <p class="carne__titulo" id="r-nivel">Scroller</p>
@@ -546,7 +547,7 @@
             <h3 class="cuerpo mb-4 font-medium">recursos</h3>
             <ul class="grid gap-2 text-cuerpo leading-snug text-tinta">
               <li>Globo 3D (.glb): generado por el equipo con el mapa de Natural Earth (dominio público).</li>
-              <li>Tipografía: Inter (Rasmus Andersson), vía Google Fonts.</li>
+              <li>Tipografías: Inter Tight (títulos) e Inter (texto), de Rasmus Andersson, vía Google Fonts.</li>
               <li>Librerías: Tailwind CSS v4, GSAP + ScrollTrigger, Lenis y &lt;model-viewer&gt; de Google.</li>
               <li>Emojis: los del sistema de tu dispositivo.</li>
               <li>Distancias entre ciudades: en línea recta desde el centro de Madrid (fórmula del haversine).</li>
