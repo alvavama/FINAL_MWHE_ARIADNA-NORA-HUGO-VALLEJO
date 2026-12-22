@@ -1,14 +1,3 @@
-/* =========================================================
-   ciudades.js · Tu ciudad en la calculadora
-   1. Buscador de la pregunta «¿Desde dónde scrolleas?»
-      (todas las ciudades de más de 15.000 habitantes, de GeoNames)
-   2. Hasta dónde habrías llegado DESDE TU CIUDAD con tus km
-   3. El trazo del globo, dibujado con hotspots de model-viewer
-      (ya no viene grabado en el modelo: sirve para cualquier ciudad)
-
-   main.js usa window.Ciudades: .elegida, .viaje(km) y .dibujarRuta(globo, viaje)
-   ========================================================= */
-
 (function () {
 
     const RADIO_TIERRA = 6371;
@@ -23,10 +12,6 @@
         catch (e) { return (cc) => cc; }
     })();
 
-
-    /* ---------- 1 · Destinos conocidos (para que el resultado diga algo) ----------
-       De todas las ciudades del buscador, solo usamos estas como destino:
-       así el resultado es «de Lima a Caracas» y no «de Lima a un pueblo de 15.000 habitantes». */
     const DESTINOS = [
         ['Madrid', 40.42, -3.7], ['Barcelona', 41.39, 2.17], ['Valencia', 39.47, -0.38], ['Sevilla', 37.39, -5.98],
         ['Bilbao', 43.26, -2.93], ['Toledo', 39.86, -4.02], ['Granada', 37.18, -3.6], ['Málaga', 36.72, -4.42],
@@ -58,8 +43,6 @@
         ['Río de Janeiro', -22.91, -43.17], ['Brasilia', -15.79, -47.88], ['Ushuaia', -54.8, -68.3], ['Isla de Pascua', -27.11, -109.35],
     ].map(([nombre, lat, lon]) => ({ nombre, lat, lon }));
 
-
-    /* ---------- 2 · Distancias sobre la esfera ---------- */
     const rad = Math.PI / 180;
     function distancia(a, b) {
         const dLat = (b.lat - a.lat) * rad, dLon = (b.lon - a.lon) * rad;
@@ -67,7 +50,6 @@
         return 2 * RADIO_TIERRA * Math.asin(Math.min(1, Math.sqrt(h)));
     }
 
-    // Destinos ordenados por distancia desde el origen (sin la propia ciudad ni las que están al lado)
     function destinosDesde(origen) {
         return DESTINOS
             .map((d) => ({ ...d, km: distancia(origen, d) }))
@@ -75,8 +57,6 @@
             .sort((a, b) => a.km - b.km);
     }
 
-
-    /* ---------- 3 · El viaje: hasta dónde llegas con X km ---------- */
     function viaje(X) {
         const origen = api.elegida || MADRID;
         const lista = destinosDesde(origen);
@@ -84,7 +64,6 @@
         const destino = alcanzados[alcanzados.length - 1] || null;
         const siguiente = lista.find((d) => d.km > X) || (X < VUELTA_KM ? { nombre: 'la vuelta al mundo', km: VUELTA_KM, especial: 'vuelta' } : X < LUNA_KM ? { nombre: 'la Luna', km: LUNA_KM, especial: 'luna' } : null);
 
-        // Frase principal: «Con X km podrías haber ido …»
         let frase;
         if (X >= LUNA_KM) frase = 'a la Luna. Literalmente';
         else if (X >= VUELTA_KM) frase = `a dar la vuelta al mundo saliendo de ${origen.nombre}`;
@@ -92,7 +71,6 @@
         else if (X >= 8.8) frase = 'a escalar el Everest (8.849 m)… con el pulgar';
         else frase = 'casi hasta la cima del Everest (y sin oxígeno)';
 
-        // «Y ya vas por el … % del camino hasta …»
         let progreso = '';
         if (siguiente) {
             const pct = Math.max(1, Math.min(99, Math.floor((X / siguiente.km) * 100)));
@@ -101,7 +79,6 @@
                 : `Y ya vas por el ${pct} % del camino hasta ${siguiente.nombre} (${fmt(siguiente.km)} km).`;
         }
 
-        // Ruta del globo: al destino alcanzado o, si aún no llegas a ninguno, un trozo hacia el primero
         let ruta;
         if (X >= VUELTA_KM) ruta = { origen, vuelta: true, fraccion: 1 };
         else if (destino) ruta = { origen, destino, fraccion: 1 };
@@ -110,7 +87,6 @@
         return { origen, destino, siguiente, frase, progreso, ruta, escalera: escalera(origen, lista, X) };
     }
 
-    // Lista del desplegable: el Everest, ciudades cada vez más lejos, la vuelta al mundo y la Luna
     function escalera(origen, lista, X) {
         const objetivos = [40, 120, 350, 700, 1200, 2500, 4500, 7500, 11000, 15000, 19000];
         const usadas = new Set(), filas = [];
@@ -131,12 +107,8 @@
         return filas.map((f, i) => ({ ...f, estado: i <= ultima ? 'superado' : i === ultima + 1 ? 'siguiente' : 'lejos' }));
     }
 
-
-    /* ---------- 4 · El trazo en el globo (hotspots de model-viewer) ----------
-       El globo mide 1 m de radio. Cada punto del trazo es un <span slot="hotspot-…">
-       colocado en 3D; model-viewer lo esconde cuando queda detrás del globo. */
     const vector = (lon, lat) => [Math.cos(lat * rad) * Math.sin(lon * rad), Math.sin(lat * rad), Math.cos(lat * rad) * Math.cos(lon * rad)];
-    const unir = (a, b, t, ang) => {   // interpolación esférica entre dos direcciones
+    const unir = (a, b, t, ang) => {
         if (ang < 1e-6) return a;
         const s = Math.sin(ang), k1 = Math.sin((1 - t) * ang) / s, k2 = Math.sin(t * ang) / s;
         return a.map((x, i) => k1 * x + k2 * b[i]);
@@ -163,14 +135,13 @@
         let B, ang, centro;
 
         if (vuelta) {
-            // vuelta al mundo por el paralelo de tu ciudad
             const N = 96;
             for (let i = 1; i < N; i++) puntos.push(vector(origen.lon + (360 * i) / N, origen.lat).map((x) => x * 1.02));
             ang = Math.PI; centro = [origen.lon, origen.lat];
         } else {
             B = vector(destino.lon, destino.lat);
             ang = Math.acos(Math.max(-1, Math.min(1, A.reduce((s, x, i) => s + x * B[i], 0))));
-            const alto = Math.min(0.22, 0.02 + ang * 0.14);                 // las rutas largas se elevan más
+            const alto = Math.min(0.22, 0.02 + ang * 0.14);
             const N = Math.max(28, Math.min(80, Math.round((ang / rad) * 1.3)));
             const hasta = Math.round(N * fraccion);
             for (let i = 1; i < hasta; i++) {
@@ -183,16 +154,11 @@
 
         const nodos = [hotspot(globo, 'origen', A.map((x) => x * 1.004), 'ruta-punto--ciudad', origen.nombre)];
         puntos.forEach((v, i) => nodos.push(hotspot(globo, 'r' + i, v, '', '')));
-        // el destino: lleno si has llegado; con borde discontinuo si aún vas de camino.
-        // Si está cerca de tu ciudad, su nombre va debajo para que no se pisen.
         if (!vuelta) nodos.push(hotspot(globo, 'destino', B.map((x) => x * 1.004), 'ruta-punto--ciudad' + (fraccion < 1 ? ' ruta-punto--pendiente' : '') + (ang / rad < 15 ? ' ruta-punto--abajo' : ''), destino.nombre));
         vigilarCara(globo);
         return { nodos, centro, angulo: ang / rad };
     }
 
-    // Oculta los puntos que quedan detrás del globo. Lo calculamos nosotros
-    // (posición del punto · dirección de la cámara) porque model-viewer no
-    // marca los hotspots que se añaden después de cargar.
     function actualizarCara(globo) {
         const o = globo.getCameraOrbit();
         const cam = [Math.sin(o.phi) * Math.sin(o.theta), Math.cos(o.phi), Math.sin(o.phi) * Math.cos(o.theta)];
@@ -211,15 +177,12 @@
         actualizarCara(globo);
     }
 
-    // El trazo aparece punto a punto desde tu ciudad
     function animarRuta(dibujo) {
         const dots = dibujo.nodos.map((n) => n.querySelector('.ruta-punto__dot'));
         if (reducirMovimiento || !window.gsap) { dots.forEach((d) => (d.style.transform = 'scale(1)')); return; }
         gsap.fromTo(dots, { scale: 0 }, { scale: 1, duration: 0.35, ease: 'back.out(3)', stagger: { amount: 2.2 } });
     }
 
-
-    /* ---------- 5 · El buscador ---------- */
     let datos = null;
     function cargarDatos() {
         if (!datos) datos = fetch('assets/datos/ciudades.json').then((r) => r.json()).catch(() => []);
@@ -236,7 +199,6 @@
         const siguiente = pregunta.querySelector('[data-siguiente]');
         let resultados = [], activo = -1, indice = null;
 
-        // Empezamos a descargar las ciudades en cuanto empieza la calculadora
         document.getElementById('calculadora')?.addEventListener('click', cargarDatos, { once: true });
 
         async function buscar() {
@@ -305,7 +267,6 @@
             else if (e.key === 'Escape') cerrar();
         });
     }
-
 
     const api = { elegida: null, viaje, dibujarRuta, animarRuta, distancia };
     window.Ciudades = api;
