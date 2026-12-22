@@ -1,20 +1,17 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>infinite scroll · ¿cuántos km has scrolleado?</title>
+    <title>scrollmeter · ¿cuántos km has scrolleado?</title>
     <meta
       name="description"
       content="Una web que traduce cuánto scrolleas a distancia física. Responde unas preguntas y descubre cuántos kilómetros ha recorrido tu pulgar."
     />
     <meta name="theme-color" content="#0A81FF" />
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2714%27 fill=%27%230A81FF%27/%3E%3C/svg%3E"
-    />
+    <link rel="icon" type="image/png" href="assets/emojis/1f921.png" />
+    <link rel="apple-touch-icon" href="assets/emojis/1f921.png" />
 
-    <!-- Tipografías: Inter Tight (títulos) e Inter (texto) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -22,17 +19,14 @@
       rel="stylesheet"
     />
 
-    <!-- Lenis (scroll suave) -->
     <link
       rel="stylesheet"
       href="https://unpkg.com/lenis@1.3.4/dist/lenis.css"
     />
 
-    <!-- Tailwind v4 · Play CDN -->
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <style type="text/tailwindcss">
       @theme static {
-        /* Paleta MWHE · tokens */
         --color-azul-scroll: #0a81ff;
         --color-gris-niebla: #e4e3e9;
         --color-hueso: #f9f9f9;
@@ -44,19 +38,16 @@
         --color-superficie-alta: #f6f6f8;
         --color-borde: #d9d9de;
 
-        /* Modo oscuro (del cuestionario a los créditos): los aplica la clase .noche en styles.css */
         --color-noche-fondo: #000000;
         --color-noche-superficie: #1c1c1e;
         --color-noche-superficie-alta: #2c2c2e;
         --color-noche-pista: #3a3a3c;
         --color-noche-tinta: #a1a1a8;
 
-        /* Tipografías */
         --font-titulo: "Inter Tight", "Inter", system-ui, sans-serif;
-        --font-sans: "Inter", -apple-system, "SF Pro Text", system-ui,
-          sans-serif;
+        --font-sans:
+          "Inter", -apple-system, "SF Pro Text", system-ui, sans-serif;
 
-        /* Tamaños de texto: solo tres. display = hero, km y numerales · titulo = titulares · cuerpo = todo lo demás */
         --text-display: clamp(3.5rem, 9vw, 6.5rem);
         --text-display--line-height: 0.95;
         --text-titulo: clamp(1.875rem, 4vw, 2.75rem);
@@ -64,7 +55,6 @@
         --text-cuerpo: clamp(1.0625rem, 1.4vw, 1.1875rem);
         --text-cuerpo--line-height: 1.45;
 
-        /* Radios */
         --radius-pill: 999px;
         --radius-ventana: 14px;
         --radius-tarjeta: 22px;
@@ -72,10 +62,8 @@
       }
     </style>
 
-    <!-- Estilos propios (@layer + @keyframes) -->
     <link rel="stylesheet" href="css/styles.css" />
 
-    <!-- model-viewer (modelo 3D) -->
     <script
       type="module"
       src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js"
@@ -91,9 +79,6 @@
 
     <div class="fondo-puntos" aria-hidden="true"></div>
 
-    <!-- =====================================================
-       00 · ENTRADA · «I'm a scroller» (captcha)
-       ===================================================== -->
     <div
       id="entrada"
       class="fixed inset-0 z-[90] grid place-items-center bg-blanco/80 p-5 backdrop-blur-md"
@@ -117,9 +102,6 @@
       </div>
     </div>
 
-    <!-- =====================================================
-       MENÚ · píldora flotante (anclas con Lenis)
-       ===================================================== -->
     <header
       class="fixed inset-x-0 top-3 z-50 flex justify-center px-3 md:top-6"
     >
@@ -128,7 +110,7 @@
         aria-label="Menú principal"
       >
         <div class="flex items-center justify-between gap-2 md:hidden">
-          <a href="#inicio" class="menu__link font-medium">infinite scroll</a>
+          <a href="#inicio" class="menu__link font-medium">scrollmeter</a>
           <button
             id="menu-boton"
             type="button"
@@ -157,28 +139,23 @@
     </header>
 
     <main>
-      <!-- =====================================================
-         INTRODUCCIÓN
-         ===================================================== -->
-
-      <!-- HERO -->
       <section
         id="inicio"
         tabindex="-1"
-        class="relative outline-none grid min-h-svh place-items-center overflow-hidden px-5 pb-20 pt-32 text-center"
+        class="relative outline-none grid min-h-svh place-items-center overflow-hidden px-5 pb-16 pt-36 text-center md:pt-40"
         data-seccion="inicio"
       >
         <div class="relative z-10 max-w-7xl">
-          <p class="mb-4"><span class="burbuja">hello, scroller 👋</span></p>
+          <p class="mb-4"><span class="burbuja">hola! bienvenido a:</span></p>
           <h1
             class="hero-titulo text-display font-medium leading-[.95] tracking-[-.02em] md:whitespace-nowrap"
           >
-            <span class="inline-block">infinite</span>
-            <span class="inline-block">scroll.</span>
+            <span class="inline-block">scroll</span
+            ><span class="inline-block">meter.</span>
           </h1>
           <p class="cuerpo mx-auto mt-6 max-w-2xl">
-            Una web que traduce cuánto scrolleas a distancia física. Spoiler: es
-            mucha.
+            Hemos creado una web para calcular un dato que probablemente a nadie
+            le apetezca saber pero consideramos que está interesante y guay xd.
           </p>
           <div
             class="mt-10 flex flex-col items-center gap-6 md:flex-row md:justify-center"
@@ -190,78 +167,148 @@
           </div>
         </div>
 
-        <!-- decoración -->
-        <div
-          class="carne deco hidden lg:grid left-[6%] top-[18%]"
-          style="--r: -7deg; --d: 6s; --t: 9.5px"
-          aria-hidden="true"
-        >
-          <img src="assets/img/foto-carne.png" alt="" />
-          <div>
-            <p class="carne__titulo">Certified Doomscroller Finalboss</p>
-            <p>Since: 2005</p>
-            <p>Belongs to: YOU</p>
-            <p>Member of the brainrot club</p>
-            <div class="carne__barras"></div>
-          </div>
-        </div>
         <span
-          class="deco left-[34%] top-[13%] hidden md:block"
+          class="deco hidden lg:block left-[33%] top-[19%]"
           style="--r: 8deg"
           aria-hidden="true"
           >😅</span
         >
         <span
-          class="deco right-[22%] top-[20%] w-[92px] hidden md:block latido"
+          class="deco hidden lg:block right-[20%] top-[25%] w-[92px] latido"
           style="--r: -15deg"
           aria-hidden="true"
           ><img src="assets/img/like.png" alt=""
         /></span>
         <span
-          class="deco right-[12%] top-[34%] hidden md:block"
+          class="deco hidden lg:block right-[19%] top-[46%]"
           style="--t: 5rem; --d: 4s"
           aria-hidden="true"
           >💦</span
         >
         <span
-          class="deco left-[20%] top-[66%] hidden md:block"
+          class="deco hidden lg:block left-[17%] top-[50%]"
           style="--r: -14deg; --d: 6s"
           aria-hidden="true"
           >📱</span
         >
         <span
-          class="deco right-[30%] top-[12%] hidden lg:block"
+          class="deco hidden lg:block right-[33%] top-[20%]"
           style="--r: 6deg; --d: 4.5s"
           aria-hidden="true"
           >🤑</span
         >
         <span
-          class="deco left-[9%] top-[62%] hidden md:block"
+          class="deco hidden lg:block left-[21%] top-[22%]"
           style="--r: -10deg"
           aria-hidden="true"
           >🤩</span
         >
         <span
-          class="deco right-[3%] top-[52%] w-[230px] hidden lg:block"
+          class="deco hidden lg:block right-[18%] top-[69%] w-[220px]"
           style="--d: 7s"
           aria-hidden="true"
           ><img src="assets/img/gatos.png" alt=""
         /></span>
         <span
-          class="deco left-[4%] top-[16%] md:hidden"
-          style="--t: 3rem; --r: -10deg"
+          class="deco hidden lg:block left-[29%] top-[73%]"
+          style="--r: 10deg; --t: 4.5rem; --d: 5.5s"
+          aria-hidden="true"
+          >🫠</span
+        >
+
+        <span
+          class="deco hidden md:block lg:hidden left-[15%] top-[31%] w-[96px] latido"
+          style="--r: -12deg"
+          aria-hidden="true"
+          ><img src="assets/img/like.png" alt=""
+        /></span>
+        <span
+          class="deco hidden md:block lg:hidden right-[20%] top-[30%]"
+          style="--r: 8deg; --t: 6rem"
+          aria-hidden="true"
+          >😅</span
+        >
+        <span
+          class="deco hidden md:block lg:hidden right-[34%] top-[36%]"
+          style="--t: 4.5rem; --d: 4s"
+          aria-hidden="true"
+          >💦</span
+        >
+        <span
+          class="deco hidden md:block lg:hidden left-[13%] top-[69%]"
+          style="--r: -10deg; --t: 6rem"
           aria-hidden="true"
           >🤩</span
         >
         <span
-          class="deco right-[6%] top-[20%] md:hidden"
-          style="--t: 3rem; --r: 10deg"
+          class="deco hidden md:block lg:hidden left-[28%] top-[74%]"
+          style="--r: -14deg; --t: 5.5rem; --d: 6s"
+          aria-hidden="true"
+          >📱</span
+        >
+        <span
+          class="deco hidden md:block lg:hidden right-[33%] top-[73%]"
+          style="--r: 10deg; --t: 5rem; --d: 5.5s"
+          aria-hidden="true"
+          >🫠</span
+        >
+        <span
+          class="deco hidden md:block lg:hidden left-[34%] top-[28%]"
+          style="--r: 6deg; --t: 4.5rem; --d: 4.5s"
+          aria-hidden="true"
+          >🤑</span
+        >
+        <span
+          class="deco hidden md:block lg:hidden right-[7%] top-[67%] w-[200px]"
+          style="--d: 7s"
+          aria-hidden="true"
+          ><img src="assets/img/gatos.png" alt=""
+        /></span>
+
+        <span
+          class="deco md:hidden left-[6%] top-[15%]"
+          style="--t: 4rem; --r: -10deg"
+          aria-hidden="true"
+          >🤩</span
+        >
+        <span
+          class="deco md:hidden left-[38%] top-[17%] w-[74px] latido"
+          style="--r: -12deg"
+          aria-hidden="true"
+          ><img src="assets/img/like.png" alt=""
+        /></span>
+        <span
+          class="deco md:hidden right-[6%] top-[21%]"
+          style="--t: 4rem; --r: 10deg"
           aria-hidden="true"
           >😅</span
         >
+        <span
+          class="deco md:hidden left-[16%] top-[29%]"
+          style="--t: 3rem; --d: 4s"
+          aria-hidden="true"
+          >💦</span
+        >
+        <span
+          class="deco md:hidden left-[7%] top-[79%]"
+          style="--t: 4rem; --r: -14deg; --d: 6s"
+          aria-hidden="true"
+          >📱</span
+        >
+        <span
+          class="deco md:hidden left-[37%] top-[86%]"
+          style="--t: 3.5rem; --r: 6deg; --d: 4.5s"
+          aria-hidden="true"
+          >🤑</span
+        >
+        <span
+          class="deco md:hidden right-[4%] top-[81%] w-[150px]"
+          style="--d: 7s"
+          aria-hidden="true"
+          ><img src="assets/img/gatos.png" alt=""
+        /></span>
       </section>
 
-      <!-- 01 · CONTEXTO -->
       <section
         id="contexto"
         class="relative min-h-svh overflow-hidden px-5 py-28 md:px-[8vw]"
@@ -361,7 +408,6 @@
         </div>
       </section>
 
-      <!-- 02 · ¿QUIÉNES SOMOS? -->
       <section
         id="quienes"
         class="relative overflow-hidden bg-blanco px-5 py-28 text-center md:px-[8vw]"
@@ -389,8 +435,7 @@
         </h2>
         <p class="cuerpo lectura mx-auto mt-10 max-w-3xl">
           Somos cuatro estudiantes que scrolleamos demasiado.
-          <strong>Infinite Scroll</strong> informa con datos reales y sin
-          sermones.
+          <strong>Scrollmeter</strong> informa con datos reales y sin sermones.
         </p>
 
         <ul
@@ -455,7 +500,6 @@
         >
       </section>
 
-      <!-- 03 · ¿CÓMO USAR? -->
       <section
         id="como-usar"
         class="relative overflow-hidden px-5 py-28 md:px-[8vw]"
@@ -528,7 +572,6 @@
         >
       </section>
 
-      <!-- 04 · DATOS DE REFERENCIA (scroll horizontal) -->
       <section
         id="datos"
         class="relative overflow-hidden py-28"
@@ -536,11 +579,9 @@
       >
         <div class="px-5 md:px-[8vw]">
           <h2 class="titular max-w-4xl">
-            ¿Cuánto scrollea una persona normal? Spoiler: bastante.
+            Hemos recopilado algunos datos generales para que vayas entrando en
+            calor
           </h2>
-          <p class="cuerpo mt-6 max-w-3xl">
-            Unas referencias antes de calcular lo tuyo.
-          </p>
         </div>
 
         <div class="datos-ventana mt-12 overflow-hidden">
@@ -651,11 +692,6 @@
         </p>
       </section>
 
-      <!-- =====================================================
-         NUDO
-         ===================================================== -->
-
-      <!-- 05 · CUESTIONARIO -->
       <section
         id="cuestionario"
         class="noche relative grid grid-cols-[minmax(0,1fr)] min-h-svh place-items-center overflow-hidden px-5 py-28"
@@ -667,14 +703,12 @@
           novalidate
         >
           <p class="sr-only" aria-live="polite">
-            <span id="cuestionario-contador">pregunta 1 de 7</span>
+            <span id="cuestionario-contador">pregunta 1 de 8</span>
           </p>
 
-          <!-- P1 -->
           <fieldset class="pregunta" data-pregunta="movil" data-tipo="unica">
             <legend class="mb-8">
-              <span
-                class="burbuja burbuja--azul burbuja--recibida !text-titulo !px-8 !py-4"
+              <span class="burbuja burbuja--recibida burbuja--pregunta"
                 >¿Con qué móvil scrolleas?</span
               >
             </legend>
@@ -716,7 +750,6 @@
             </div>
           </fieldset>
 
-          <!-- P2 -->
           <fieldset
             class="pregunta"
             data-pregunta="apps"
@@ -724,12 +757,10 @@
             hidden
           >
             <legend class="mb-8">
-              <span
-                class="burbuja burbuja--azul burbuja--recibida !text-titulo !px-8 !py-4"
+              <span class="burbuja burbuja--recibida burbuja--pregunta"
                 >¿En qué apps scrolleas más?</span
               >
             </legend>
-            <p class="nota mb-5">Marca todas las que uses a diario.</p>
             <div class="opciones">
               <button
                 type="button"
@@ -782,7 +813,6 @@
             </button>
           </fieldset>
 
-          <!-- P3 -->
           <fieldset
             class="pregunta"
             data-pregunta="horas"
@@ -790,14 +820,10 @@
             hidden
           >
             <legend class="mb-8">
-              <span
-                class="burbuja burbuja--azul burbuja--recibida !text-titulo !px-8 !py-4"
+              <span class="burbuja burbuja--recibida burbuja--pregunta"
                 >¿Cuánto tiempo pasas al día en esas apps?</span
               >
             </legend>
-            <p class="nota mb-5">
-              Míralo en Tiempo de uso (iPhone) o Bienestar digital (Android).
-            </p>
             <div class="opciones">
               <button
                 type="button"
@@ -850,7 +876,6 @@
             </div>
           </fieldset>
 
-          <!-- P4 -->
           <fieldset
             class="pregunta"
             data-pregunta="segundos"
@@ -858,8 +883,7 @@
             hidden
           >
             <legend class="mb-8">
-              <span
-                class="burbuja burbuja--azul burbuja--recibida !text-titulo !px-8 !py-4"
+              <span class="burbuja burbuja--recibida burbuja--pregunta"
                 >¿Cuánto sueles quedarte en el mismo vídeo o post?</span
               >
             </legend>
@@ -899,7 +923,6 @@
             </div>
           </fieldset>
 
-          <!-- P5 -->
           <fieldset
             class="pregunta"
             data-pregunta="anos"
@@ -907,14 +930,10 @@
             hidden
           >
             <legend class="mb-8">
-              <span
-                class="burbuja burbuja--azul burbuja--recibida !text-titulo !px-8 !py-4"
+              <span class="burbuja burbuja--recibida burbuja--pregunta"
                 >¿Desde cuándo scrolleas?</span
               >
             </legend>
-            <p class="nota mb-5">
-              Cuenta desde tu primer móvil con redes sociales.
-            </p>
             <div class="opciones">
               <button
                 type="button"
@@ -959,7 +978,6 @@
             </div>
           </fieldset>
 
-          <!-- P6 (propuesta) -->
           <fieldset
             class="pregunta"
             data-pregunta="semana"
@@ -967,8 +985,7 @@
             hidden
           >
             <legend class="mb-8">
-              <span
-                class="burbuja burbuja--azul burbuja--recibida !text-titulo !px-8 !py-4"
+              <span class="burbuja burbuja--recibida burbuja--pregunta"
                 >¿Cuántos días a la semana scrolleas?</span
               >
             </legend>
@@ -1000,7 +1017,6 @@
             </div>
           </fieldset>
 
-          <!-- P7 (propuesta) -->
           <fieldset
             class="pregunta"
             data-pregunta="antes"
@@ -1008,8 +1024,7 @@
             hidden
           >
             <legend class="mb-8">
-              <span
-                class="burbuja burbuja--azul burbuja--recibida !text-titulo !px-8 !py-4"
+              <span class="burbuja burbuja--recibida burbuja--pregunta"
                 >Comparado con cuando empezaste, ¿ahora scrolleas…</span
               >
             </legend>
@@ -1041,6 +1056,47 @@
             </div>
           </fieldset>
 
+          <fieldset
+            class="pregunta"
+            data-pregunta="ciudad"
+            data-tipo="ciudad"
+            hidden
+          >
+            <legend class="mb-8">
+              <span class="burbuja burbuja--recibida burbuja--pregunta"
+                >Última: ¿desde dónde scrolleas?</span
+              >
+            </legend>
+            <div class="buscador-ciudad relative max-w-xl">
+              <label for="ciudad-buscar" class="sr-only">Tu ciudad</label>
+              <input
+                id="ciudad-buscar"
+                class="campo-ciudad"
+                type="text"
+                placeholder="Escribe tu ciudad…"
+                autocomplete="off"
+                spellcheck="false"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded="false"
+                aria-controls="ciudad-lista"
+              />
+              <ul
+                id="ciudad-lista"
+                class="ciudad-lista"
+                role="listbox"
+                aria-label="Ciudades encontradas"
+                hidden
+              ></ul>
+              <p id="ciudad-aviso" class="nota mt-3" hidden>
+                No la encontramos. Prueba con la ciudad grande más cercana.
+              </p>
+            </div>
+            <button type="button" class="glass mt-8" data-siguiente disabled>
+              Ver mis kilómetros →
+            </button>
+          </fieldset>
+
           <div class="mt-10 flex items-center justify-between gap-4">
             <button
               type="button"
@@ -1057,8 +1113,9 @@
             ></div>
           </div>
         </form>
+
         <span
-          class="deco right-[8%] top-[14%] hidden md:block"
+          class="deco right-[9%] top-[16%] hidden lg:block"
           style="--t: 6.5rem"
           aria-hidden="true"
           >👀</span
@@ -1071,7 +1128,6 @@
         /></span>
       </section>
 
-      <!-- 06 · PANTALLA DE CARGA -->
       <section
         id="carga"
         class="noche relative grid min-h-svh place-items-center overflow-hidden px-5 py-28 text-center"
@@ -1094,9 +1150,6 @@
           >
             <div class="barra-progreso" id="carga-progreso"></div>
           </div>
-          <p class="nota mt-4" id="carga-mensaje" aria-live="polite">
-            sumando pulgares · restando dignidad
-          </p>
         </div>
 
         <div
@@ -1112,39 +1165,34 @@
           </p>
         </div>
         <span
-          class="deco left-[28%] top-[16%] hidden md:block"
+          class="deco left-[16%] top-[18%] hidden md:block"
           style="--r: -14deg"
           aria-hidden="true"
           >😂</span
         >
         <span
-          class="deco right-[28%] top-[14%] hidden md:block"
+          class="deco right-[20%] top-[16%] hidden md:block"
           style="--r: 10deg"
           aria-hidden="true"
           >💯</span
         >
         <span
-          class="deco left-[22%] top-[38%] hidden md:block"
-          style="--r: 8deg; --t: 4.5rem"
-          aria-hidden="true"
-          >🤑</span
-        >
-        <span
-          class="deco right-[25%] top-[36%] hidden md:block"
+          class="deco left-[8%] top-[50%] hidden md:block"
           style="--t: 4.5rem"
           aria-hidden="true"
           >💦</span
         >
+        <span
+          class="deco left-[30%] top-[72%] hidden md:block"
+          style="--r: 8deg; --t: 4.5rem"
+          aria-hidden="true"
+          >🤑</span
+        >
       </section>
 
-      <!-- =====================================================
-         DESENLACE
-         ===================================================== -->
-
-      <!-- R1 · TU RESULTADO -->
       <section
         id="resultado"
-        class="noche relative overflow-hidden px-5 py-28 text-center md:px-[8vw]"
+        class="noche relative flex min-h-svh flex-col justify-center overflow-hidden px-5 py-28 text-center md:px-[8vw]"
         data-seccion="resultado"
         hidden
         aria-live="polite"
@@ -1176,22 +1224,28 @@
         </div>
 
         <span
-          class="deco left-[6%] top-[10%] hidden md:block"
+          class="deco left-[13%] top-[20%] hidden md:block"
           style="--r: -8deg; --t: 7rem"
           aria-hidden="true"
           >💯</span
         >
         <span
-          class="deco right-[7%] top-[8%] hidden md:block"
+          class="deco right-[12%] top-[26%] hidden md:block"
           style="--r: 10deg; --t: 6rem"
           aria-hidden="true"
           >😂</span
         >
         <span
-          class="deco right-[10%] top-[34%] w-[110px] hidden lg:block latido deco--like"
+          class="deco left-[22%] top-[66%] w-[110px] hidden lg:block latido deco--like"
           aria-hidden="true"
           ><img src="assets/img/like.png" alt=""
         /></span>
+        <span
+          class="deco right-[20%] top-[70%] hidden md:block"
+          style="--r: -6deg; --t: 5rem"
+          aria-hidden="true"
+          >🫠</span
+        >
       </section>
 
       <section
@@ -1205,20 +1259,12 @@
             Con <span class="r-x-texto">0</span> km podrías haber ido
             <span id="r-destino">…</span>. Sin levantar el dedo.
           </h2>
-          <p class="cuerpo mt-6 max-w-3xl" id="r-siguiente"></p>
-          <p class="cuerpo mt-4 max-w-3xl">
-            A este ritmo (<span id="r-k">0</span> km al año), llegarías a la
-            Luna en el año <strong id="r-luna">…</strong>. Son 384.400 km<sup
-              ><a href="#f12">[12]</a></sup
-            >.
-          </p>
 
-          <!-- Globo 3D: el trazo desde Madrid depende del resultado (se pinta en main.js) -->
           <figure class="mt-12">
             <model-viewer
               id="globo"
-              src="models/globo.glb"
-              alt="Globo terráqueo azul con un trazo que sale de Madrid y llega hasta donde ha llegado tu pulgar"
+              src="models/globo-tierra.glb"
+              alt="Globo terráqueo azul con un trazo que sale de tu ciudad y llega hasta donde ha llegado tu pulgar"
               camera-controls
               disable-zoom
               disable-pan
@@ -1245,17 +1291,32 @@
             </figcaption>
           </figure>
 
-          <ol
-            class="escalera mt-12 grid gap-2"
-            id="escalera"
-            aria-label="Escalera de distancias desde Madrid"
-          ></ol>
+          <details class="desplegable mt-12">
+            <summary class="desplegable__titulo">
+              Ver otros sitios a los que habrías llegado
+            </summary>
+            <ol
+              class="escalera mt-6 grid gap-2"
+              id="escalera"
+              aria-label="Distancias desde tu ciudad"
+            ></ol>
+          </details>
+        </div>
+      </section>
 
-          <div class="mt-14 flex flex-col gap-4 sm:flex-row">
-            <button type="button" class="glass" id="compartir">
-              Compartir mi resultado ↗
-            </button>
-          </div>
+      <section
+        id="luna"
+        class="noche relative overflow-hidden px-5 py-28 text-center md:px-[8vw]"
+        data-seccion="resultado"
+        hidden
+      >
+        <div class="mx-auto max-w-5xl">
+          <h2 class="titular">A este ritmo, llegarías a la Luna en el año</h2>
+          <p class="km-gigante mt-6" id="r-luna">…</p>
+          <p class="cuerpo mx-auto mt-6 max-w-3xl">
+            Vas a <strong><span id="r-k">0</span> km al año</strong> y la Luna
+            está a 384.400 km<sup><a href="#f12">[12]</a></sup>. Paciencia.
+          </p>
         </div>
         <span
           class="deco right-[6%] top-[8%] hidden md:block"
@@ -1265,7 +1326,120 @@
         >
       </section>
 
-      <!-- R2 · TÚ VS. EL MUNDO -->
+      <section
+        id="mas-datos"
+        class="noche relative overflow-hidden px-5 pb-4 pt-28 text-center md:px-[8vw]"
+        data-seccion="resultado"
+        hidden
+      >
+        <h2 class="text-display font-medium leading-none tracking-[-.02em]">
+          más datos súper útiles.
+        </h2>
+      </section>
+
+      <section
+        id="fuet"
+        class="noche relative overflow-hidden px-5 py-28 md:px-[8vw]"
+        data-seccion="resultado"
+        hidden
+      >
+        <div
+          class="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.2fr_1fr]"
+        >
+          <div>
+            <h2 class="titular">
+              Si el mundo se midiese en barras de fuet, habrías scrolleado
+              <span id="r-fuet">0</span> barras.
+            </h2>
+            <p class="cuerpo mt-6">
+              Colocadas en horizontal, una detrás de otra.
+            </p>
+            <p class="cuerpo mt-8 font-medium" id="r-fuet-cierre"></p>
+          </div>
+          <div class="relative pt-16 lg:pt-0">
+            <div class="ventana">
+              <div class="ventana__barra"></div>
+              <div class="ventana__cuerpo grid gap-8">
+                <div>
+                  <p class="ventana__dato text-azul-scroll">32 cm</p>
+                  <p class="ventana__texto mt-2">
+                    mide una barra de fuet<sup><a href="#f16">[16]</a></sup>.
+                  </p>
+                </div>
+                <div>
+                  <p class="ventana__dato text-azul-scroll">3.125</p>
+                  <p class="ventana__texto mt-2">
+                    barras por cada kilómetro que scrolleas.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <img
+              src="assets/img/fuet-corazones.jpg"
+              alt="Tres rodajas de fuet con forma de corazón"
+              class="foto-pegada right-1 top-0 rotate-[6deg] lg:-right-8 lg:-top-20"
+            />
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="papel"
+        class="noche relative overflow-hidden px-5 py-28 md:px-[8vw]"
+        data-seccion="resultado"
+        hidden
+      >
+        <div
+          class="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.2fr_1fr]"
+        >
+          <div>
+            <h2 class="titular">
+              Si tu scroll se midiese en papel higiénico, tendrías un rollo del
+              tamaño de <span id="r-papel-objeto">…</span>.
+            </h2>
+            <p class="cuerpo mt-6">
+              Son <span class="r-x-texto">0</span> km de papel bien enrollado. Un
+              rollo normal mide 11 cm de diámetro<sup><a href="#f17">[17]</a></sup
+              >.
+            </p>
+            <p class="cuerpo mt-8 font-medium">
+              Te daría para limpiarte el culo unas
+              <span id="r-papel-veces">0</span> veces<sup
+                ><a href="#f18">[18]</a></sup
+              >.
+            </p>
+          </div>
+          <div class="relative pt-16 lg:pt-0">
+            <div class="ventana">
+              <div class="ventana__barra"></div>
+              <div class="ventana__cuerpo grid gap-8">
+                <div>
+                  <p class="ventana__dato text-azul-scroll" id="r-papel-diametro">
+                    0 m
+                  </p>
+                  <p class="ventana__texto mt-2">de diámetro tendría tu rollo.</p>
+                </div>
+                <div>
+                  <p class="ventana__dato text-azul-scroll" id="r-papel-duracion">
+                    0 años
+                  </p>
+                  <p class="ventana__texto mt-2">
+                    de papel, gastando 57 hojas al día (unos 6,3 m)<sup
+                      ><a href="#f18">[18]</a></sup
+                    >.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <img
+              src="assets/img/pensador-wc.jpg"
+              alt="El Pensador de Rodin sentado en un váter"
+              class="foto-pegada right-1 top-0 rotate-[-5deg] lg:-right-8 lg:-top-20"
+            />
+          </div>
+        </div>
+      </section>
+
       <section
         id="mundo"
         class="noche relative overflow-hidden px-5 py-28 md:px-[8vw]"
@@ -1308,7 +1482,6 @@
         >
       </section>
 
-      <!-- R3 · TU PULGAR VS. TUS PIERNAS -->
       <section
         id="piernas"
         class="noche relative overflow-hidden px-5 py-28 md:px-[8vw]"
@@ -1357,11 +1530,13 @@
             </div>
           </div>
         </div>
+        <div class="mx-auto mt-20 flex max-w-6xl justify-center">
+          <button type="button" class="glass" id="compartir">
+            Compartir mi resultado ↗
+          </button>
+        </div>
       </section>
 
-      <!-- R4 · TU PULGAR EN EL MAPA -->
-
-      <!-- CRÉDITOS -->
       <section
         id="creditos"
         class="noche relative overflow-hidden px-5 py-28 md:px-[8vw]"
@@ -1378,8 +1553,12 @@
           </p>
 
           <div class="mx-auto mt-16 max-w-3xl">
-            <h3 class="cuerpo mb-4 font-medium">fuentes de los datos</h3>
-            <ol class="fuentes grid gap-2 text-cuerpo leading-snug text-tinta">
+            <h3 class="cuerpo mb-4 text-center font-medium">
+              fuentes de los datos
+            </h3>
+            <ol
+              class="fuentes grid gap-2 text-center text-cuerpo leading-snug text-tinta"
+            >
               <li id="f1">
                 [1] We Are Social y Meltwater, <em>Digital 2025</em> (datos de
                 2024), citado por
@@ -1510,6 +1689,67 @@
                 [14] Circunferencia ecuatorial de la Tierra ≈ 40.075 km (NASA
                 Earth Fact Sheet).
               </li>
+              <li id="f15">
+                [15] Ciudades y coordenadas:
+                <a
+                  class="underline"
+                  href="https://www.geonames.org/"
+                  target="_blank"
+                  rel="noopener"
+                  >GeoNames</a
+                >
+                (licencia CC BY 4.0).
+              </li>
+              <li id="f16">
+                [16] Barra de fuet ≈ 32 cm: espetec de Casa Tarradellas, el más
+                común en el súper (<a
+                  class="underline"
+                  href="https://spanishclub.ie/?p=2262"
+                  target="_blank"
+                  rel="noopener"
+                  >spanishclub.ie</a
+                >). El fuet se vende en piezas de 30 a 40 cm (<a
+                  class="underline"
+                  href="https://www.foodswinesfromspain.com/en/food/products/cured-ham-charcuterie/fuet-from-catalonia"
+                  target="_blank"
+                  rel="noopener"
+                  >Foods &amp; Wines from Spain</a
+                >).
+              </li>
+              <li id="f17">
+                [17] Rollo de casa: 30 m de papel doble con hojas de 11,5 cm
+                (<a
+                  class="underline"
+                  href="https://www.chilevision.cl/noticias/nacional/te-habias-dado-cuenta-el-papel-higienico-redujo-su-ancho-pero-mantiene-sus-metros/amp/"
+                  target="_blank"
+                  rel="noopener"
+                  >Chilevisión, estudio Odecu</a
+                >) y 11 cm de diámetro con núcleo de 4,5 cm (<a
+                  class="underline"
+                  href="https://es.rs-online.com/web/p/products/4951508"
+                  target="_blank"
+                  rel="noopener"
+                  >Scott, RS</a
+                >). Sale un grosor de unos 0,26 mm por vuelta.
+              </li>
+              <li id="f18">
+                [18] Unas 57 hojas al día y 8-9 por visita al baño (<a
+                  class="underline"
+                  href="https://heatandplumb.com/blog/facts-about-toilet-paper"
+                  target="_blank"
+                  rel="noopener"
+                  >Heat and Plumb</a
+                >).
+              </li>
+              <li id="f19">
+                [19] Cubierta del Santiago Bernabéu a 55 m del suelo (<a
+                  class="underline"
+                  href="https://www.realmadrid.com/es-ES/noticias/club/actualidad/toda-la-actualidad-del-santiago-bernabeu-del-siglo-xxi"
+                  target="_blank"
+                  rel="noopener"
+                  >Real Madrid</a
+                >).
+              </li>
             </ol>
             <p class="mt-12 text-center">
               <a href="#inicio" class="glass">volver arriba ↑</a>
@@ -1531,11 +1771,12 @@
       </section>
     </main>
 
-    <!-- Librerías JS -->
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
     <script src="https://unpkg.com/lenis@1.3.4/dist/lenis.min.js"></script>
+    <script src="js/emojis.js"></script>
+    <script src="js/ciudades.js"></script>
     <script src="js/main.js"></script>
   </body>
 </html>

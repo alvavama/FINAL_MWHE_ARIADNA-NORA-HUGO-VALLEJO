@@ -1,26 +1,16 @@
-/* =========================================================
-   infinite scroll · estilos propios
-   Capas: base → components → utilities (+ animaciones @keyframes)
-   Los tokens (colores, fuentes, radios) están en el @theme de index.html
-   ========================================================= */
-
 @layer base {
-  /* Títulos con Inter Tight (token --font-titulo del @theme) */
   h1, h2, h3, .titular, .text-display, .km-gigante { font-family: var(--font-titulo); }
 
   :root {
-    /* cursores pixel estilo 2000s */
     --cursor-flecha: url("../assets/cursor/flecha.svg") 1 1;
     --cursor-mano: url("../assets/cursor/mano.svg") 10 1;
-
-    /* 0 = claro · 1 = oscuro. Lo mueve GSAP con el scroll entre los datos y el cuestionario */
     --noche: 0;
   }
 
   strong { font-weight: 500; }
 
   html {
-    scroll-behavior: auto; /* el scroll suave lo gestiona Lenis */
+    scroll-behavior: auto;
     -webkit-text-size-adjust: 100%;
   }
 
@@ -40,7 +30,7 @@
 
   body.cargando,
   body.cargando * {
-    cursor: url("../assets/cursor/reloj-noche.png") 11 16, progress; /* la carga siempre es oscura */
+    cursor: url("../assets/cursor/reloj-noche.png") 11 16, progress;
   }
 
   :focus-visible {
@@ -63,7 +53,6 @@
 }
 
 @layer components {
-  /* ---------- fondo de puntos (se desvanece con el scroll) ---------- */
   .fondo-puntos {
     position: fixed;
     inset: 0;
@@ -73,8 +62,6 @@
     background-size: 23px 23px;
     opacity: .55;
   }
-
-  /* ---------- menú píldora flotante ---------- */
   .menu {
     background: rgb(255 255 255 / .55);
     backdrop-filter: blur(18px) saturate(1.6);
@@ -94,10 +81,12 @@
   }
   .menu__link:hover { background: rgb(10 129 255 / .08); }
   .menu__link[aria-current="true"] {
-    background: linear-gradient(180deg, rgb(136 182 237 / .68), rgb(118 170 216 / .72) 68%, rgb(191 234 255 / .76));
-    box-shadow: inset 0 2.7px 4.5px #e2f1ff9e, inset 0 -2.7px 5.4px #e1f7ffeb, 0 2.7px 3.6px #305d9954;
+    background: linear-gradient(135deg, rgb(120 120 128 / .1), rgb(120 120 128 / .22));
+    box-shadow:
+      inset 2px 2px 1px -1px rgb(255 255 255 / 1),
+      inset -2px -2px 2px -1px rgb(255 255 255 / .7),
+      inset 0 0 0 1px rgb(0 0 0 / .1);
   }
-  /* CTA del menú: azul sólido para distinguirlo del enlace activo */
   .menu__link--cta,
   .menu__link--cta[aria-current="true"] {
     justify-content: center;
@@ -105,12 +94,10 @@
     background: var(--color-azul-scroll);
     color: #fff;
     font-weight: 500;
-    box-shadow: 0 4px 10px rgb(10 129 255 / .3);
+    box-shadow: none;
   }
   .menu__link--cta:hover { background: #0a6fe0; transform: translateY(-1px); }
   .menu__link--cta[aria-current="true"] { box-shadow: 0 0 0 3px rgb(10 129 255 / .3); }
-
-  /* ---------- botón "liquid glass" (CTA píldora) ---------- */
   .glass {
     position: relative;
     display: inline-flex;
@@ -119,29 +106,31 @@
     gap: .5rem;
     padding: .9rem 1.75rem;
     border-radius: 999px;
-    border: .9px solid #578ecbcc;
+    border: 1px solid rgb(0 0 0 / .12);
     color: #000;
     font-size: var(--text-cuerpo);
     line-height: 1.2;
     text-decoration: none;
-    background:
-      radial-gradient(60% 40% at 50% 10%, rgb(181 164 246 / .45), rgb(171 168 246 / .19) 55%, transparent),
-      linear-gradient(180deg, rgb(136 182 237 / .68) 0%, rgb(121 171 217 / .69) 23%, rgb(118 170 216 / .72) 68%, rgb(133 185 230 / .69) 86%, rgb(191 234 255 / .76) 100%);
-    box-shadow: 0 6.3px 11.7px #568ec738, 0 2.7px 3.6px #305d9954, inset 0 2.7px 4.5px #e2f1ff9e, inset 0 -2.7px 5.4px #e1f7ffeb;
+    background: linear-gradient(135deg, rgb(120 120 128 / .1), rgb(120 120 128 / .22));
+    -webkit-backdrop-filter: blur(12px) saturate(160%);
+    backdrop-filter: blur(12px) saturate(160%);
+    box-shadow:
+      inset 2px 2px 1px -1px rgb(255 255 255 / 1),
+      inset -2px -2px 2px -1px rgb(255 255 255 / .7),
+      0 6px 18px rgb(0 0 0 / .12),
+      0 1px 3px rgb(0 0 0 / .1);
     transition: transform .2s ease, box-shadow .2s ease, filter .2s;
   }
   .glass:hover { transform: translateY(-2px) scale(1.02); filter: saturate(1.2); }
   .glass:active { transform: translateY(1px) scale(.98); }
   .glass[disabled] { opacity: .45; pointer-events: none; }
-
-  /* versión opción de cuestionario (seleccionable) */
   .glass--opcion {
     background: rgb(255 255 255 / .7);
     border-color: var(--color-gris-niebla);
     box-shadow: 0 4px 14px rgb(0 0 0 / .06);
     font-size: var(--text-cuerpo);
+    display: inline-block;
     text-align: right;
-    justify-content: flex-end;
     max-width: min(30rem, 88%);
     text-wrap: balance;
   }
@@ -151,16 +140,16 @@
       linear-gradient(180deg, rgb(136 182 237 / .68), rgb(118 170 216 / .72) 68%, rgb(191 234 255 / .76));
     border-color: #578ecbcc;
   }
-
-  /* ---------- burbuja de chat (iMessage) ---------- */
   .burbuja {
     --bg: var(--color-gris-niebla);
     --fg: #000;
     position: relative;
     display: inline-block;
     max-width: 100%;
-    padding: .55rem 1.1rem;
+    --py: .55rem;
+    padding: var(--py) 1.1rem;
     border-radius: 1.7rem;
+    border-radius: calc(.5lh + var(--py));
     background: var(--bg);
     color: var(--fg);
     font-size: var(--text-cuerpo);
@@ -179,11 +168,17 @@
     transform: scaleX(-1);
   }
   .burbuja--azul { --bg: var(--color-azul-scroll); --fg: #fff; }
+  .burbuja--azul { border-bottom-left-radius: calc(.5lh + var(--py)); border-bottom-right-radius: .9rem; }
   .burbuja--azul::after { left: auto; right: -8px; transform: none; }
-  /* mensaje que te llega: el rabito vuelve a la izquierda */
+  .burbuja:not(.burbuja--azul), .burbuja--recibida { border-bottom-left-radius: .9rem; }
+  .burbuja--recibida { border-bottom-right-radius: calc(.5lh + var(--py)); }
   .burbuja--recibida::after { left: -8px; right: auto; transform: scaleX(-1); }
-
-  /* ---------- ventana estilo macOS ---------- */
+  .burbuja--pregunta {
+    --py: 1rem;
+    padding-inline: 2rem;
+    font-size: var(--text-titulo);
+    line-height: 1.15;
+  }
   .ventana {
     position: relative;
     overflow: hidden;
@@ -221,8 +216,6 @@
     line-height: 1.05;
   }
   .ventana__texto { font-size: var(--text-cuerpo); line-height: 1.4; color: var(--color-tinta); }
-
-  /* ---------- carné doomscroller ---------- */
   .carne {
     display: grid;
     grid-template-columns: 94px 1fr;
@@ -247,8 +240,6 @@
   @media (min-width: 768px) {
     .carne--grande { transform-origin: center; scale: 1.35; }
   }
-
-  /* ---------- emojis y stickers decorativos ---------- */
   .deco {
     position: absolute;
     display: block;
@@ -260,8 +251,14 @@
     animation: flotar var(--d, 5s) ease-in-out infinite alternate;
   }
   .deco img { width: 100%; height: auto; }
-
-  /* ---------- selección de texto (quiénes somos) ---------- */
+  .emoji {
+    display: inline-block;
+    width: auto;
+    height: 1em;
+    vertical-align: -0.12em;
+    user-select: none;
+  }
+  .deco .emoji { width: auto; height: 1em; vertical-align: top; }
   .seleccion {
     position: relative;
     isolation: isolate;
@@ -293,12 +290,8 @@
     border-radius: 50%;
     background: var(--color-azul-scroll);
   }
-
-  /* ---------- carpeta del Finder ---------- */
   .carpeta { display: grid; justify-items: center; gap: .25rem; font-size: var(--text-cuerpo); }
   .carpeta img { width: 120px; mix-blend-mode: multiply; }
-
-  /* ---------- captcha de entrada ---------- */
   .captcha {
     background: #f9f9f9;
     border: 1px solid #d3d3d3;
@@ -338,15 +331,12 @@
     rotate: 40deg;
     animation: aparecer .3s ease-out;
   }
-
-  /* ---------- cuestionario ---------- */
   .pregunta { min-width: 0; }
   .pregunta[hidden] { display: none; }
-  /* las opciones van a la derecha, como tus respuestas en un chat */
   .opciones { display: flex; flex-direction: column; align-items: flex-end; gap: .75rem; }
   .pregunta [data-siguiente] { display: flex; margin-left: auto; }
   .progreso-pregunta {
-    flex: 0 1 40px; /* en móvil encogen para caber junto a «atrás» */
+    flex: 0 1 40px;
     height: 6px;
     border-radius: 3px;
     background: var(--color-gris-niebla);
@@ -366,8 +356,6 @@
     text-align: center;
     overflow: hidden;
   }
-
-  /* ---------- resultado ---------- */
   .km-gigante {
     font-size: var(--text-display);
     font-weight: 500;
@@ -384,6 +372,20 @@
   }
   .barra-comparacion--media { background: var(--color-gris-niebla); }
 
+  /* foto pequeña "pegada" en la esquina de una ventana, como los memes */
+  .foto-pegada {
+    position: absolute;
+    z-index: 2;
+    width: 140px;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border: 5px solid #fff;
+    border-radius: 14px;
+    box-shadow: 0 10px 24px rgb(0 0 0 / .35);
+  }
+  @media (min-width: 64rem) { .foto-pegada { width: 190px; } }
+
+
   .escalera__fila {
     display: grid;
     grid-template-columns: 7.5rem 1fr;
@@ -399,14 +401,89 @@
   .escalera__fila.is-siguiente { border-style: dashed; border-color: var(--color-azul-scroll); }
   .escalera__fila.is-lejos { color: #a3a3ab; }
   .escalera__fila.is-lejos span:first-child { color: #8fbfff; }
-
-  /* ---------- fuentes ---------- */
+  .campo-ciudad {
+    width: 100%;
+    padding: 1rem 1.5rem;
+    border: 1px solid var(--color-gris-niebla);
+    border-radius: 999px;
+    background: rgb(255 255 255 / .7);
+    color: inherit;
+    font-size: var(--text-cuerpo);
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .campo-ciudad:focus-visible { border-color: var(--color-azul-scroll); box-shadow: 0 0 0 4px rgb(10 129 255 / .25); }
+  .ciudad-lista {
+    position: absolute;
+    inset: calc(100% + .5rem) 0 auto 0;
+    z-index: 20;
+    max-height: 19rem;
+    overflow-y: auto;
+    padding: .4rem;
+    border: 1px solid var(--color-gris-niebla);
+    border-radius: 20px;
+    background: var(--color-superficie);
+    box-shadow: 0 18px 40px rgb(0 0 0 / .25);
+  }
+  .ciudad-lista__op {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .7rem 1rem;
+    border-radius: 12px;
+    text-align: left;
+    cursor: var(--cursor-mano), pointer;
+  }
+  .ciudad-lista__op:hover,
+  .ciudad-lista__op[aria-selected="true"] { background: rgb(10 129 255 / .18); }
+  .desplegable__titulo {
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+    padding: .8rem 1.4rem;
+    border: 1px solid var(--color-gris-niebla);
+    border-radius: 999px;
+    font-size: var(--text-cuerpo);
+    list-style: none;
+    cursor: var(--cursor-mano), pointer;
+    transition: background-color .2s;
+  }
+  .desplegable__titulo::-webkit-details-marker { display: none; }
+  .desplegable__titulo::after { content: "↓"; transition: rotate .3s; }
+  .desplegable[open] .desplegable__titulo::after { rotate: 180deg; }
+  .desplegable__titulo:hover { background: rgb(10 129 255 / .12); }
+  .desplegable__titulo:focus-visible { outline: 3px solid var(--color-azul-scroll); outline-offset: 3px; }
+  .ruta-punto {
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    transition: opacity .3s;
+  }
+  .ruta-punto:not([data-visible]) { opacity: 0; }
+  .ruta-punto__dot {
+    display: block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-azul-scroll);
+    transform: scale(0);
+  }
+  .ruta-punto--ciudad .ruta-punto__dot { width: 16px; height: 16px; border: 3px solid #fff; }
+  .ruta-punto--pendiente .ruta-punto__dot { background: transparent; border: 3px dashed var(--color-azul-scroll); box-shadow: none; }
+  .ruta-punto--pendiente .ruta-punto__nombre { opacity: .7; }
+  .ruta-punto__nombre {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    padding: .3rem .7rem;
+    border-radius: 999px;
+    background: rgb(0 0 0 / .75);
+    color: #fff;
+    font-size: .875rem;
+    white-space: nowrap;
+  }
+  .ruta-punto--abajo .ruta-punto__nombre { bottom: auto; top: calc(100% + 8px); }
   .fuentes li { scroll-margin-top: 120px; }
   .fuentes li:target { background: #eaf3ff; border-radius: 6px; }
-
-  /* ---------- modo oscuro ----------
-     .noche → secciones del cuestionario a los créditos (redefine los tokens)
-     .es-noche → en el body cuando el fondo ya es oscuro (menú fijo) */
   .noche {
     --color-superficie: var(--color-noche-superficie);
     --color-superficie-alta: var(--color-noche-superficie-alta);
@@ -420,28 +497,44 @@
 
   .noche .glass {
     color: #fff;
-    border-color: #6ab2e9a3;
-    background: linear-gradient(180deg, #0a56b8, #0a5fcc 60%, #2b84f0);
-    box-shadow: 0 6.3px 13.5px rgb(10 129 255 / .35), inset 0 2.7px 4.5px rgb(184 219 255 / .4), inset 0 -2.7px 5.4px rgb(184 219 255 / .4);
+    border-color: rgb(255 255 255 / .28);
+    background: linear-gradient(135deg, rgb(255 255 255 / .18), rgb(255 255 255 / .05));
+    box-shadow:
+      inset 2px 2px 1px -1px rgb(255 255 255 / .6),
+      inset -2px -2px 1px -1px rgb(255 255 255 / .3);
   }
   .noche .glass--opcion {
-    border-color: #578ecb99;
-    background: rgb(255 255 255 / .1);
-    box-shadow: 0 4px 14px rgb(10 129 255 / .14), inset 0 2.7px 4.5px rgb(184 219 255 / .16), inset 0 -2.7px 5.4px rgb(184 219 255 / .12);
+    border-color: transparent;
+    background: var(--color-noche-pista);
+    color: #fff;
+    box-shadow: none;
   }
-  .noche .glass--opcion:hover { background: rgb(255 255 255 / .16); }
+  .noche .glass--opcion:hover { background: #48484a; transform: none; filter: none; }
   .noche .glass--opcion[aria-pressed="true"] {
-    border-color: #6ab2e9a3;
-    background: linear-gradient(180deg, #0a56b8, #0a5fcc 60%, #2b84f0);
+    background: var(--color-azul-scroll);
+    border-bottom-right-radius: .9rem;
+  }
+  .noche .glass--opcion[aria-pressed="true"]::after {
+    content: "";
+    position: absolute;
+    right: -8px;
+    bottom: -2px;
+    width: 30px;
+    height: 22px;
+    background: var(--color-azul-scroll);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 22'%3E%3Cpath d='M18 0v8c0 6 4 10 12 14C17 22 7 20 0 13c6 1 10-3 10-9V0z'/%3E%3C/svg%3E") no-repeat center / contain;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 22'%3E%3Cpath d='M18 0v8c0 6 4 10 12 14C17 22 7 20 0 13c6 1 10-3 10-9V0z'/%3E%3C/svg%3E") no-repeat center / contain;
   }
 
-  .noche .carne { color: #000; } /* el carné es un objeto físico: sigue blanco */
+  .noche .burbuja { --bg: var(--color-noche-pista); --fg: #fff; }
+  .noche .burbuja--azul { --bg: var(--color-azul-scroll); }
+  .noche .carne { color: #000; }
   .noche .escalera__fila.is-superado { background: rgb(10 129 255 / .18); border-color: rgb(10 129 255 / .5); }
   .noche .escalera__fila.is-siguiente { border-color: var(--color-azul-scroll); }
   .noche .escalera__fila.is-lejos { color: #8e8e96; }
+  .noche .campo-ciudad { background: rgb(255 255 255 / .08); color: #fff; }
+  .noche .campo-ciudad::placeholder { color: #8e8e96; }
   .noche .fuentes li:target { background: rgb(10 129 255 / .22); }
-
-  /* el corazón del like es transparente: blanco detrás para que no salga negro */
   .deco--like::before {
     content: "";
     position: absolute;
@@ -481,10 +574,6 @@
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);
   }
 }
-
-/* =========================================================
-   Animaciones CSS (las de scroll van con GSAP)
-   ========================================================= */
 @keyframes flotar {
   from { translate: 0 0; }
   to { translate: 0 -14px; }
@@ -507,10 +596,6 @@
 }
 .latido { animation: latido 1.8s ease-in-out infinite; }
 .rebote { display: inline-block; animation: rebote-flecha 1.4s ease-in-out infinite; }
-
-/* =========================================================
-   Accesibilidad: movimiento reducido
-   ========================================================= */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: .001ms !important;
