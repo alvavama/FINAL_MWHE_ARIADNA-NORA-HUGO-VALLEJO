@@ -258,20 +258,6 @@ mm.add(
       },
     });
 
-    gsap.from(".paso", {
-      y: 80,
-      opacity: 0,
-      rotate: 6,
-      stagger: 0.18,
-      duration: 0.8,
-      ease: "power3.out",
-      scrollTrigger: {
-        trigger: ".pasos",
-        start: "top 80%",
-        toggleActions: "play none none reverse",
-      },
-    });
-
     if (escritorio) {
       const pista = $(".datos-pista");
       const distancia = () => pista.scrollWidth - window.innerWidth;
@@ -370,7 +356,7 @@ mm.add(
         });
       });
 
-    gsap.utils.toArray("#contexto h2, #como-usar h2").forEach((h) => {
+    gsap.utils.toArray("#contexto h2").forEach((h) => {
       SplitText.create(h, {
         type: "lines",
         mask: "lines",
