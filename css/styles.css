@@ -372,6 +372,26 @@
   }
   .barra-comparacion--media { background: var(--color-gris-niebla); }
 
+  .carrusel {
+    --escala: .62;
+    overflow: hidden;
+    padding-block: 1.5rem;
+  }
+  .carrusel__pista {
+    display: flex;
+    align-items: center;
+    width: max-content;
+    animation: carrusel 60s linear infinite;
+  }
+  .carrusel__pista img {
+    flex: none;
+    width: calc(var(--w) * 1px * var(--escala));
+    height: calc(var(--h) * 1px * var(--escala));
+    object-fit: cover;
+  }
+  @media (min-width: 48rem) { .carrusel { --escala: 1; } }
+  @media (prefers-reduced-motion: reduce) { .carrusel__pista { animation: none; } }
+
   /* foto pequeña "pegada" en la esquina de una ventana, como los memes */
   .foto-pegada {
     position: absolute;
@@ -584,6 +604,9 @@
 @keyframes aparecer {
   from { opacity: 0; scale: .4; }
   to { opacity: 1; scale: 1; }
+}
+@keyframes carrusel {
+  to { translate: -50% 0; }
 }
 @keyframes latido {
   0%, 100% { scale: 1; }
