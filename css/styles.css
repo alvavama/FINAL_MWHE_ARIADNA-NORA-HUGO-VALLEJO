@@ -391,7 +391,8 @@
     width: max-content;
     animation: carrusel 60s linear infinite;
   }
-  .carrusel__pista img {
+  .carrusel__pista img,
+  .carrusel__pista video {
     flex: none;
     width: calc(var(--w) * 1px * var(--escala));
     height: calc(var(--h) * 1px * var(--escala));
