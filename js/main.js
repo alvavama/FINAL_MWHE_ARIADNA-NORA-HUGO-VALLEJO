@@ -228,11 +228,6 @@ mm.add(
         opacity: 0,
         ease: "power2.out",
       })
-      .from(
-        ".ventana-b",
-        { x: 260, y: 200, rotate: -16, opacity: 0, ease: "power2.out" },
-        "<0.2"
-      )
       .from(".chat__msg", { y: 30, opacity: 0, stagger: 0.3 }, "<0.1")
       .from("#contexto .deco", { scale: 0, opacity: 0, stagger: 0.1 }, "<");
 
@@ -856,5 +851,9 @@ $(".desplegable")?.addEventListener("toggle", (e) => {
       { x: 0, opacity: 1, stagger: 0.05, duration: 0.4 }
     );
 });
-
+if (reduceMotion) {
+  const video = $("#video-tiktok");
+  video.autoplay = false;
+  video.pause();
+}
 window.addEventListener("load", () => ScrollTrigger.refresh());

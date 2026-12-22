@@ -356,50 +356,29 @@
             </div>
           </div>
 
-          <div
-            class="relative mx-auto grid w-full max-w-lg gap-6 sm:grid-cols-2 lg:block lg:h-[620px]"
-          >
-            <article
-              class="ventana ventana-a lg:absolute lg:left-0 lg:top-0 lg:w-[300px] lg:-rotate-3"
-            >
-              <div class="ventana__barra"></div>
-              <div class="ventana__cuerpo">
-                <p
-                  class="text-center text-[8rem] leading-none"
-                  aria-hidden="true"
-                >
-                  🔋
-                </p>
-                <p class="ventana__dato mt-4">12 %</p>
-                <p class="ventana__texto mt-2 max-w-[170px]">
-                  Y aun así: «un vídeo más».
-                </p>
-              </div>
-            </article>
-            <article
-              class="ventana ventana-b lg:absolute lg:right-0 lg:top-28 lg:w-[310px] lg:rotate-3"
-            >
-              <div class="ventana__barra"></div>
-              <div class="ventana__cuerpo">
-                <img
-                  src="assets/img/gatos.png"
-                  alt="Tres gatitos bailando de pie"
-                  class="mx-auto w-[230px]"
-                />
-                <p class="ventana__dato mt-4">02:47</p>
-                <p class="ventana__texto mt-2">
-                  Martes de madrugada. Pero mira estos gatos.
-                </p>
-              </div>
+          <div class="relative mx-auto w-[270px] max-w-full">
+            <article class="ventana ventana-a lg:rotate-3">
+              <div class="ventana__barra">tungtung</div>
+              <video
+                id="video-tiktok"
+                class="block aspect-[9/16] w-full object-cover"
+                src="assets/video/tiktok.mp4"
+                autoplay
+                muted
+                loop
+                playsinline
+                controls
+                aria-label="Vídeo vertical estilo TikTok"
+              ></video>
             </article>
             <span
-              class="deco -right-4 -top-6 w-[84px] hidden lg:block latido"
+              class="deco -right-16 -top-6 w-[84px] hidden lg:block latido"
               style="--r: 12deg"
               aria-hidden="true"
               ><img src="assets/img/like.png" alt=""
             /></span>
             <span
-              class="deco left-[30%] bottom-0 hidden lg:block"
+              class="deco -left-20 bottom-10 hidden lg:block"
               style="--r: -10deg"
               aria-hidden="true"
               >😭</span
