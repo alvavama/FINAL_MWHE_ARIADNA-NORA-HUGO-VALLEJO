@@ -1,7 +1,14 @@
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
-const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const fmt = (n, dec = 0) => new Intl.NumberFormat("es-ES", { maximumFractionDigits: dec, minimumFractionDigits: dec, useGrouping: "always" }).format(n);
+const reduceMotion = window.matchMedia(
+  "(prefers-reduced-motion: reduce)"
+).matches;
+const fmt = (n, dec = 0) =>
+  new Intl.NumberFormat("es-ES", {
+    maximumFractionDigits: dec,
+    minimumFractionDigits: dec,
+    useGrouping: "always",
+  }).format(n);
 const $ = (sel, ctx = document) => ctx.querySelector(sel);
 const $$ = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
 
@@ -40,8 +47,14 @@ function entrarAlHero() {
   else window.scrollTo(0, 0);
   $("#inicio").focus({ preventScroll: true });
   gsap.to(entrada, {
-    autoAlpha: 0, duration: reduceMotion ? 0 : 0.35, ease: "power2.out",
-    onComplete: () => { entrada.hidden = true; lenis?.start(); ScrollTrigger.refresh(); },
+    autoAlpha: 0,
+    duration: reduceMotion ? 0 : 0.35,
+    ease: "power2.out",
+    onComplete: () => {
+      entrada.hidden = true;
+      lenis?.start();
+      ScrollTrigger.refresh();
+    },
   });
   animarHero();
 }
@@ -63,20 +76,38 @@ $$('a[href^="#"]').forEach((a) => {
     if (!destino || destino.hidden) return;
     e.preventDefault();
     irA(destino);
-    if (window.innerWidth < 768) { menuBoton.setAttribute("aria-expanded", "false"); menuLista.classList.add("hidden"); menuLista.classList.remove("flex"); }
+    if (window.innerWidth < 768) {
+      menuBoton.setAttribute("aria-expanded", "false");
+      menuLista.classList.add("hidden");
+      menuLista.classList.remove("flex");
+    }
   });
 });
 
 function marcarMenu(clave) {
-  const mapa = { inicio: "#inicio", contexto: "#contexto", datos: "#datos", cuestionario: "#cuestionario", resultado: "#cuestionario" };
-  $$(".menu__link[href]").forEach((l) => l.setAttribute("aria-current", String(l.getAttribute("href") === mapa[clave])));
+  const mapa = {
+    inicio: "#inicio",
+    contexto: "#contexto",
+    datos: "#datos",
+    cuestionario: "#cuestionario",
+    resultado: "#cuestionario",
+  };
+  $$(".menu__link[href]").forEach((l) =>
+    l.setAttribute(
+      "aria-current",
+      String(l.getAttribute("href") === mapa[clave])
+    )
+  );
 }
 function vigilarSecciones() {
   $$("[data-seccion]").forEach((sec) => {
     if (sec.hidden || sec.dataset.vigilada) return;
     sec.dataset.vigilada = "1";
     ScrollTrigger.create({
-      trigger: sec, start: "top 50%", end: "bottom 50%", refreshPriority: -1,
+      trigger: sec,
+      start: "top 50%",
+      end: "bottom 50%",
+      refreshPriority: -1,
       onToggle: (self) => self.isActive && marcarMenu(sec.dataset.seccion),
     });
   });
@@ -85,26 +116,57 @@ vigilarSecciones();
 marcarMenu("inicio");
 
 gsap.to(".fondo-puntos", {
-  opacity: 0.12, ease: "none",
-  scrollTrigger: { trigger: "#contexto", start: "top bottom", end: "bottom top", scrub: true },
+  opacity: 0.12,
+  ease: "none",
+  scrollTrigger: {
+    trigger: "#contexto",
+    start: "top bottom",
+    end: "bottom top",
+    scrub: true,
+  },
 });
 
 function animarHero() {
   if (reduceMotion) return;
-  gsap.timeline()
-    .from(".hero-titulo span", { yPercent: 110, opacity: 0, duration: 0.9, stagger: 0.12, ease: "power4.out" })
-    .from("#inicio .cuerpo, #inicio .glass, #inicio .burbuja", { y: 30, opacity: 0, duration: 0.6, stagger: 0.08 }, "-=0.5")
+  gsap
+    .timeline()
+    .from(".hero-titulo span", {
+      yPercent: 110,
+      opacity: 0,
+      duration: 0.9,
+      stagger: 0.12,
+      ease: "power4.out",
+    })
+    .from(
+      "#inicio .cuerpo, #inicio .glass, #inicio .burbuja",
+      { y: 30, opacity: 0, duration: 0.6, stagger: 0.08 },
+      "-=0.5"
+    )
     .add(confeti, 0);
 }
 
 function confeti() {
   const tl = gsap.timeline();
   $$("#inicio .deco").forEach((d, i) => {
-    const salida = d.getBoundingClientRect().bottom + gsap.utils.random(60, 240);
-    const t = i * 0.07 + gsap.utils.random(0, 0.3), dur = gsap.utils.random(1.3, 2.1);
+    const salida =
+      d.getBoundingClientRect().bottom + gsap.utils.random(60, 240);
+    const t = i * 0.07 + gsap.utils.random(0, 0.3),
+      dur = gsap.utils.random(1.3, 2.1);
     tl.from(d, { y: -salida, duration: dur, ease: "back.out(1.1)" }, t)
-      .from(d, { x: gsap.utils.random(-180, 180), duration: dur, ease: "sine.out" }, t)
-      .from(d, { rotation: gsap.utils.random(-540, 540), duration: dur, ease: "power2.out" }, t)
+      .from(
+        d,
+        { x: gsap.utils.random(-180, 180), duration: dur, ease: "sine.out" },
+        t
+      )
+      .from(
+        d,
+        {
+          rotation: gsap.utils.random(-540, 540),
+          duration: dur,
+          ease: "power2.out",
+        },
+        t
+      )
       .from(d, { scale: 0.2, duration: dur * 0.6, ease: "back.out(2)" }, t)
       .from(d, { opacity: 0, duration: 0.2 }, t);
   });
@@ -119,101 +181,234 @@ function ponerNoche(p) {
 }
 
 const mm = gsap.matchMedia();
-mm.add({ escritorio: "(min-width: 1024px)", movil: "(max-width: 1023px)", reducir: "(prefers-reduced-motion: reduce)" }, (ctx) => {
-  const { escritorio, reducir } = ctx.conditions;
-  if (reducir) {
-    ScrollTrigger.create({
-      trigger: "#cuestionario", start: "top 60%",
-      onEnter: () => ponerNoche(1), onLeaveBack: () => ponerNoche(0),
-    });
-    return;
-  }
+mm.add(
+  {
+    escritorio: "(min-width: 1024px)",
+    movil: "(max-width: 1023px)",
+    reducir: "(prefers-reduced-motion: reduce)",
+  },
+  (ctx) => {
+    const { escritorio, reducir } = ctx.conditions;
+    if (reducir) {
+      ScrollTrigger.create({
+        trigger: "#cuestionario",
+        start: "top 60%",
+        onEnter: () => ponerNoche(1),
+        onLeaveBack: () => ponerNoche(0),
+      });
+      return;
+    }
 
-  gsap.to(".hero-titulo", {
-    yPercent: -30, scale: 0.92, opacity: 0.2, ease: "none",
-    scrollTrigger: { trigger: "#inicio", start: "top top", end: "bottom top", scrub: true },
-  });
-
-  const tlContexto = gsap.timeline({
-    scrollTrigger: { trigger: "#contexto", start: "top 75%", end: escritorio ? "center 45%" : "bottom 70%", scrub: 1 },
-  });
-  tlContexto
-    .from(".ventana-a", { x: 200, y: 120, rotate: 18, opacity: 0, ease: "power2.out" })
-    .from(".ventana-b", { x: 260, y: 200, rotate: -16, opacity: 0, ease: "power2.out" }, "<0.2")
-    .from(".chat__msg", { y: 30, opacity: 0, stagger: 0.3 }, "<0.1")
-    .from("#contexto .deco", { scale: 0, opacity: 0, stagger: 0.1 }, "<");
-
-  gsap.timeline({
-    scrollTrigger: { trigger: "#quienes", start: "top 70%", end: "top 20%", scrub: 1 },
-  })
-    .from(".seleccion__fondo", { scaleX: 0, ease: "none" })
-    .from(".seleccion__tirador", { opacity: 0 }, "<")
-    .from(".copiar-pegar", { y: 20, opacity: 0, scale: 0.6 }, ">-0.1");
-
-  gsap.from("#quienes .carpeta", {
-    y: 60, opacity: 0, rotate: () => gsap.utils.random(-12, 12), stagger: 0.12, duration: 0.7, ease: "back.out(1.6)",
-    scrollTrigger: { trigger: ".carpetas", start: "top 85%", toggleActions: "play none none reverse" },
-  });
-
-  gsap.from(".paso", {
-    y: 80, opacity: 0, rotate: 6, stagger: 0.18, duration: 0.8, ease: "power3.out",
-    scrollTrigger: { trigger: ".pasos", start: "top 80%", toggleActions: "play none none reverse" },
-  });
-
-  if (escritorio) {
-    const pista = $(".datos-pista");
-    const distancia = () => pista.scrollWidth - window.innerWidth;
-    gsap.to(pista, {
-      x: () => -distancia(), ease: "none",
+    gsap.to(".hero-titulo", {
+      yPercent: -30,
+      scale: 0.92,
+      opacity: 0.2,
+      ease: "none",
       scrollTrigger: {
-        trigger: "#datos", start: "top top", end: () => "+=" + distancia(), pin: true, scrub: 1, invalidateOnRefresh: true,
-        onUpdate: (self) => gsap.set(".datos-progreso", { scaleX: self.progress }),
+        trigger: "#inicio",
+        start: "top top",
+        end: "bottom top",
+        scrub: true,
       },
     });
-  } else {
-    gsap.utils.toArray(".dato").forEach((d) =>
-      gsap.from(d, { y: 60, opacity: 0, duration: 0.6, scrollTrigger: { trigger: d, start: "top 85%", toggleActions: "play none none reverse" } }));
+
+    const tlContexto = gsap.timeline({
+      scrollTrigger: {
+        trigger: "#contexto",
+        start: "top 75%",
+        end: escritorio ? "center 45%" : "bottom 70%",
+        scrub: 1,
+      },
+    });
+    tlContexto
+      .from(".ventana-a", {
+        x: 200,
+        y: 120,
+        rotate: 18,
+        opacity: 0,
+        ease: "power2.out",
+      })
+      .from(".chat__msg", { y: 30, opacity: 0, stagger: 0.3 }, "<0.1")
+      .from("#contexto .deco", { scale: 0, opacity: 0, stagger: 0.1 }, "<");
+
+    gsap
+      .timeline({
+        scrollTrigger: {
+          trigger: "#quienes",
+          start: "top 70%",
+          end: "top 20%",
+          scrub: 1,
+        },
+      })
+      .from(".seleccion__fondo", { scaleX: 0, ease: "none" })
+      .from(".seleccion__tirador", { opacity: 0 }, "<")
+      .from(".copiar-pegar", { y: 20, opacity: 0, scale: 0.6 }, ">-0.1");
+
+    gsap.from("#quienes .carpeta", {
+      y: 60,
+      opacity: 0,
+      rotate: () => gsap.utils.random(-12, 12),
+      stagger: 0.12,
+      duration: 0.7,
+      ease: "back.out(1.6)",
+      scrollTrigger: {
+        trigger: ".carpetas",
+        start: "top 85%",
+        toggleActions: "play none none reverse",
+      },
+    });
+
+    gsap.from(".paso", {
+      y: 80,
+      opacity: 0,
+      rotate: 6,
+      stagger: 0.18,
+      duration: 0.8,
+      ease: "power3.out",
+      scrollTrigger: {
+        trigger: ".pasos",
+        start: "top 80%",
+        toggleActions: "play none none reverse",
+      },
+    });
+
+    if (escritorio) {
+      const pista = $(".datos-pista");
+      const distancia = () => pista.scrollWidth - window.innerWidth;
+      gsap.to(pista, {
+        x: () => -distancia(),
+        ease: "none",
+        scrollTrigger: {
+          trigger: "#datos",
+          start: "top top",
+          end: () => "+=" + distancia(),
+          pin: true,
+          scrub: 1,
+          invalidateOnRefresh: true,
+          onUpdate: (self) =>
+            gsap.set(".datos-progreso", { scaleX: self.progress }),
+        },
+      });
+    } else {
+      gsap.utils.toArray(".dato").forEach((d) =>
+        gsap.from(d, {
+          y: 60,
+          opacity: 0,
+          duration: 0.6,
+          scrollTrigger: {
+            trigger: d,
+            start: "top 85%",
+            toggleActions: "play none none reverse",
+          },
+        })
+      );
+    }
+
+    const tlNoche = gsap.timeline({
+      scrollTrigger: {
+        trigger: "#cuestionario",
+        start: "top 85%",
+        end: "top 25%",
+        scrub: true,
+      },
+      onUpdate: () => menuNoche(tlNoche.progress()),
+    });
+    tlNoche
+      .fromTo(
+        raiz,
+        { "--noche": 0 },
+        { "--noche": 1, duration: 1, ease: "sine.inOut" }
+      )
+      .to(".datos-cta", { opacity: 0, duration: 0.45, ease: "none" }, 0)
+      .from(
+        "#calculadora, #cuestionario .deco",
+        { opacity: 0, duration: 0.6, ease: "none" },
+        0.4
+      );
+
+    gsap.utils.toArray("section .deco").forEach((d) => {
+      gsap.to(d, {
+        yPercent: gsap.utils.random(-60, -20),
+        ease: "none",
+        scrollTrigger: {
+          trigger: d.closest("section"),
+          start: "top bottom",
+          end: "bottom top",
+          scrub: true,
+        },
+      });
+    });
+
+    const BORDE =
+      "main h2, main h3, main .cuerpo, main .nota, main .chat, main .ventana:not(.dato), main .carpetas, main .barras, main .escalera, main .km-gigante";
+    const oculto = { scale: 0.88, filter: "blur(14px)" },
+      visible = { scale: 1, filter: "blur(0px)" };
+    gsap.utils
+      .toArray(BORDE)
+      .filter((el) => !el.closest("#inicio, #datos, #cuestionario, #carga"))
+      .forEach((el) => {
+        gsap.fromTo(el, oculto, {
+          ...visible,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: el,
+            start: "top bottom",
+            end: "top 65%",
+            scrub: true,
+          },
+        });
+        gsap.fromTo(el, visible, {
+          ...oculto,
+          ease: "power2.in",
+          immediateRender: false,
+          scrollTrigger: {
+            trigger: el,
+            start: "bottom 35%",
+            end: "bottom top",
+            scrub: true,
+          },
+        });
+      });
+
+    gsap.utils.toArray("#contexto h2, #como-usar h2").forEach((h) => {
+      SplitText.create(h, {
+        type: "lines",
+        mask: "lines",
+        autoSplit: true,
+        onSplit: (self) =>
+          gsap.from(self.lines, {
+            yPercent: 110,
+            duration: 0.9,
+            stagger: 0.12,
+            ease: "power4.out",
+            scrollTrigger: {
+              trigger: h,
+              start: "top 85%",
+              toggleActions: "play none none reverse",
+            },
+          }),
+      });
+    });
+    gsap.utils.toArray(".lectura").forEach((p) => {
+      SplitText.create(p, {
+        type: "words",
+        autoSplit: true,
+        onSplit: (self) =>
+          gsap.from(self.words, {
+            opacity: 0.2,
+            stagger: 0.1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: p,
+              start: "top 80%",
+              end: "bottom 55%",
+              scrub: true,
+            },
+          }),
+      });
+    });
   }
-
-  const tlNoche = gsap.timeline({
-    scrollTrigger: { trigger: "#cuestionario", start: "top 85%", end: "top 25%", scrub: true },
-    onUpdate: () => menuNoche(tlNoche.progress()),
-  });
-  tlNoche
-    .fromTo(raiz, { "--noche": 0 }, { "--noche": 1, duration: 1, ease: "sine.inOut" })
-    .to(".datos-cta", { opacity: 0, duration: 0.45, ease: "none" }, 0)
-    .from("#calculadora, #cuestionario .deco", { opacity: 0, duration: 0.6, ease: "none" }, 0.4);
-
-  gsap.utils.toArray("section .deco").forEach((d) => {
-    gsap.to(d, { yPercent: gsap.utils.random(-60, -20), ease: "none", scrollTrigger: { trigger: d.closest("section"), start: "top bottom", end: "bottom top", scrub: true } });
-  });
-
-  const BORDE = "main h2, main h3, main .cuerpo, main .nota, main .chat, main .ventana:not(.dato), main .carpetas, main .barras, main .escalera, main .km-gigante";
-  const oculto = { scale: 0.88, filter: "blur(14px)" }, visible = { scale: 1, filter: "blur(0px)" };
-  gsap.utils.toArray(BORDE).filter((el) => !el.closest("#inicio, #datos, #cuestionario, #carga")).forEach((el) => {
-    gsap.fromTo(el, oculto, { ...visible, ease: "power2.out", scrollTrigger: { trigger: el, start: "top bottom", end: "top 65%", scrub: true } });
-    gsap.fromTo(el, visible, { ...oculto, ease: "power2.in", immediateRender: false, scrollTrigger: { trigger: el, start: "bottom 35%", end: "bottom top", scrub: true } });
-  });
-
-  gsap.utils.toArray("#contexto h2, #como-usar h2").forEach((h) => {
-    SplitText.create(h, {
-      type: "lines", mask: "lines", autoSplit: true,
-      onSplit: (self) => gsap.from(self.lines, {
-        yPercent: 110, duration: 0.9, stagger: 0.12, ease: "power4.out",
-        scrollTrigger: { trigger: h, start: "top 85%", toggleActions: "play none none reverse" },
-      }),
-    });
-  });
-  gsap.utils.toArray(".lectura").forEach((p) => {
-    SplitText.create(p, {
-      type: "words", autoSplit: true,
-      onSplit: (self) => gsap.from(self.words, {
-        opacity: 0.2, stagger: 0.1, ease: "none",
-        scrollTrigger: { trigger: p, start: "top 80%", end: "bottom 55%", scrub: true },
-      }),
-    });
-  });
-});
+);
 
 const form = $("#calculadora");
 const preguntas = $$(".pregunta", form);
@@ -238,12 +433,28 @@ function mostrarPregunta(i, dir = 1) {
     paso = i;
     contador.textContent = `pregunta ${i + 1} de ${preguntas.length}`;
     atras.hidden = i === 0;
-    $$(".progreso-pregunta", progreso).forEach((b, k) => b.classList.toggle("is-hecha", k <= i));
-    if (!reduceMotion) gsap.from(nueva, { x: 60 * dir, opacity: 0, duration: 0.4, ease: "power2.out" });
+    $$(".progreso-pregunta", progreso).forEach((b, k) =>
+      b.classList.toggle("is-hecha", k <= i)
+    );
+    if (!reduceMotion)
+      gsap.from(nueva, {
+        x: 60 * dir,
+        opacity: 0,
+        duration: 0.4,
+        ease: "power2.out",
+      });
     ($("input", nueva) || $("button", nueva))?.focus({ preventScroll: true });
   };
   if (actual === nueva || reduceMotion) return cambiar();
-  gsap.to(actual, { x: -60 * dir, opacity: 0, duration: 0.25, onComplete: () => { gsap.set(actual, { clearProps: "all" }); cambiar(); } });
+  gsap.to(actual, {
+    x: -60 * dir,
+    opacity: 0,
+    duration: 0.25,
+    onComplete: () => {
+      gsap.set(actual, { clearProps: "all" });
+      cambiar();
+    },
+  });
 }
 
 preguntas.forEach((fs, i) => {
@@ -253,13 +464,21 @@ preguntas.forEach((fs, i) => {
   $$(".glass--opcion", fs).forEach((op) => {
     op.addEventListener("click", () => {
       if (multiple) {
-        op.setAttribute("aria-pressed", String(op.getAttribute("aria-pressed") !== "true"));
+        op.setAttribute(
+          "aria-pressed",
+          String(op.getAttribute("aria-pressed") !== "true")
+        );
         const sel = $$('.glass--opcion[aria-pressed="true"]', fs);
-        respuestas[clave] = sel.map((s) => ({ valor: parseFloat(s.dataset.valor), app: s.dataset.app }));
+        respuestas[clave] = sel.map((s) => ({
+          valor: parseFloat(s.dataset.valor),
+          app: s.dataset.app,
+        }));
         siguiente.disabled = sel.length === 0;
         return;
       }
-      $$(".glass--opcion", fs).forEach((o) => o.setAttribute("aria-pressed", "false"));
+      $$(".glass--opcion", fs).forEach((o) =>
+        o.setAttribute("aria-pressed", "false")
+      );
       op.setAttribute("aria-pressed", "true");
       respuestas[clave] = parseFloat(op.dataset.valor);
       setTimeout(() => avanzar(i), reduceMotion ? 0 : 280);
@@ -267,7 +486,10 @@ preguntas.forEach((fs, i) => {
   });
   siguiente?.addEventListener("click", () => avanzar(i));
 });
-atras.addEventListener("click", () => paso > 0 && mostrarPregunta(paso - 1, -1));
+atras.addEventListener(
+  "click",
+  () => paso > 0 && mostrarPregunta(paso - 1, -1)
+);
 mostrarPregunta(0);
 
 function avanzar(i) {
@@ -281,7 +503,13 @@ const LUNA_KM = 384400;
 const FUET_CM = 32;
 
 // papel higiénico (fuentes [17] y [18])
-const PAPEL = { grosor: 0.000264, nucleo: 0.045, hoja: 0.11, hojasDia: 57, hojasVez: 9 };
+const PAPEL = {
+  grosor: 0.000264,
+  nucleo: 0.045,
+  hoja: 0.11,
+  hojasDia: 57,
+  hojasVez: 9,
+};
 // cosas con las que comparar el diámetro del rollo, en metros
 const TAMANOS = [
   [0.65, "una rueda de coche"],
@@ -303,10 +531,22 @@ function tiempo(dias) {
 }
 
 function nivel(X) {
-  if (X < 50) return "Scroller de domingo";
-  if (X < 250) return "Scroller de fondo";
-  if (X < 1000) return "Maratoniano del feed";
-  return "Leyenda del infinite scroll";
+  if (X < 50)
+    return {
+      titulo: "Scroller de domingo",
+      foto: "assets/img/carne-domingo.jpg",
+    };
+  if (X < 250)
+    return { titulo: "Scroller de fondo", foto: "assets/img/carne-fondo.jpg" };
+  if (X < 1000)
+    return {
+      titulo: "Maratoniano del feed",
+      foto: "assets/img/carne-maraton.jpg",
+    };
+  return {
+    titulo: "Leyenda del infinite scroll",
+    foto: "assets/img/carne-leyenda.jpg",
+  };
 }
 
 function calcular(r) {
@@ -319,10 +559,21 @@ function calcular(r) {
   const X = N < 1 ? kmAno * N : kmAno + kmAno * (N - 1) * (r.antes ?? 1);
   const M = MEDIA_KM_ANO * N;
   const A = ANDADO_KM_ANO * N;
-  return { X, N, D: cmDia / 100, K: kmAno, M, A, P: Math.abs(X / M - 1) * 100, Q: (X / A) * 100, contenidosDia };
+  return {
+    X,
+    N,
+    D: cmDia / 100,
+    K: kmAno,
+    M,
+    A,
+    P: Math.abs(X / M - 1) * 100,
+    Q: (X / A) * 100,
+    contenidosDia,
+  };
 }
 
-const textoAnos = (N) => (N < 1 ? "unos meses" : N === 1 ? "1 año" : `${fmt(N, N % 1 ? 1 : 0)} años`);
+const textoAnos = (N) =>
+  N < 1 ? "unos meses" : N === 1 ? "1 año" : `${fmt(N, N % 1 ? 1 : 0)} años`;
 
 function empezarCarga() {
   const carga = $("#carga");
@@ -334,7 +585,10 @@ function empezarCarga() {
 
   const estado = { p: 0 };
   gsap.to(estado, {
-    p: 100, duration: reduceMotion ? 0.3 : 4.2, ease: "power1.inOut", delay: reduceMotion ? 0 : 0.8,
+    p: 100,
+    duration: reduceMotion ? 0.3 : 4.2,
+    ease: "power1.inOut",
+    delay: reduceMotion ? 0 : 0.8,
     onUpdate: () => {
       $("#carga-progreso").style.width = `${estado.p}%`;
       $("#carga-barra").setAttribute("aria-valuenow", Math.round(estado.p));
@@ -347,7 +601,16 @@ function empezarCarga() {
 }
 
 function mostrarResultado(r) {
-  const secciones = ["#resultado", "#luna", "#mas-datos", "#fuet", "#papel", "#mundo", "#piernas", "#mapa"].map((s) => $(s));
+  const secciones = [
+    "#resultado",
+    "#luna",
+    "#mas-datos",
+    "#fuet",
+    "#papel",
+    "#mundo",
+    "#piernas",
+    "#mapa",
+  ].map((s) => $(s));
   secciones.forEach((s) => (s.hidden = false));
 
   const Xr = Math.round(r.X);
@@ -355,13 +618,17 @@ function mostrarResultado(r) {
   $$(".r-n").forEach((e) => (e.textContent = textoAnos(r.N)));
   $("#r-d").textContent = fmt(Math.round(r.D));
   $("#r-desde").textContent = Math.round(new Date().getFullYear() - r.N);
-  $("#r-nivel").textContent = nivel(r.X);
+  const { titulo, foto } = nivel(r.X);
+  $("#r-nivel").textContent = titulo;
+  $("#r-foto").src = foto;
 
   const Pr = Math.round(r.P);
   $("#r-mundo-titular").textContent =
-    r.X > r.M * 1.1 ? `Has scrolleado un ${fmt(Pr)} % más que la media.`
-    : r.X < r.M * 0.9 ? `Has scrolleado un ${fmt(Pr)} % menos que la media.`
-    : "Scrolleas como la media.";
+    r.X > r.M * 1.1
+      ? `Has scrolleado un ${fmt(Pr)} % más que la media.`
+      : r.X < r.M * 0.9
+      ? `Has scrolleado un ${fmt(Pr)} % menos que la media.`
+      : "Scrolleas como la media.";
   $("#r-m").textContent = fmt(Math.round(r.M));
   $("#r-m2").textContent = fmt(Math.round(r.M));
 
@@ -370,37 +637,66 @@ function mostrarResultado(r) {
   $("#r-q").textContent = `${Qtxt} km`;
   $(".r-q2").textContent = Qtxt;
   $("#r-piernas-cierre").textContent =
-    r.Q < 10 ? "Tus piernas siguen ganando." : r.Q <= 50 ? "Tu pulgar ya les pisa los talones." : "Tu pulgar va a adelantar a tus piernas.";
+    r.Q < 10
+      ? "Tus piernas siguen ganando."
+      : r.Q <= 50
+      ? "Tu pulgar ya les pisa los talones."
+      : "Tu pulgar va a adelantar a tus piernas.";
 
   const viaje = Ciudades.viaje(r.X);
   $("#r-destino").textContent = viaje.frase;
   const barras = Math.round((r.X * 100000) / FUET_CM);
   $("#r-fuet").textContent = fmt(barras);
   const papel = r.X * 1000;
-  const diametro = Math.sqrt(PAPEL.nucleo ** 2 + (4 * papel * PAPEL.grosor) / Math.PI);
-  const parecido = TAMANOS.reduce((a, b) => (Math.abs(Math.log(b[0] / diametro)) < Math.abs(Math.log(a[0] / diametro)) ? b : a));
-  $("#r-papel-objeto").innerHTML = parecido[1] === "el Santiago Bernabéu"
-    ? 'el Santiago Bernabéu<sup><a href="#f19">[19]</a></sup>'
-    : parecido[1];
+  const diametro = Math.sqrt(
+    PAPEL.nucleo ** 2 + (4 * papel * PAPEL.grosor) / Math.PI
+  );
+  const parecido = TAMANOS.reduce((a, b) =>
+    Math.abs(Math.log(b[0] / diametro)) < Math.abs(Math.log(a[0] / diametro))
+      ? b
+      : a
+  );
+  $("#r-papel-objeto").innerHTML =
+    parecido[1] === "el Santiago Bernabéu"
+      ? 'el Santiago Bernabéu<sup><a href="#f19">[19]</a></sup>'
+      : parecido[1];
   $("#r-papel-diametro").textContent = metros(diametro);
-  $("#r-papel-duracion").textContent = tiempo(papel / (PAPEL.hojasDia * PAPEL.hoja));
-  $("#r-papel-veces").textContent = fmt(Math.round(papel / (PAPEL.hojasVez * PAPEL.hoja)));
-  $("#r-fuet-cierre").textContent = barras < 365
-    ? `Comiéndote una al día, tendrías fuet para ${fmt(barras)} días.`
-    : `Comiéndote una al día, tendrías fuet para ${fmt(Math.round(barras / 365))} años.`;
+  $("#r-papel-duracion").textContent = tiempo(
+    papel / (PAPEL.hojasDia * PAPEL.hoja)
+  );
+  $("#r-papel-veces").textContent = fmt(
+    Math.round(papel / (PAPEL.hojasVez * PAPEL.hoja))
+  );
+  $("#r-fuet-cierre").textContent =
+    barras < 365
+      ? `Comiéndote una al día, tendrías fuet para ${fmt(barras)} días.`
+      : `Comiéndote una al día, tendrías fuet para ${fmt(
+          Math.round(barras / 365)
+        )} años.`;
   $("#r-k").textContent = fmt(r.K, r.K < 10 ? 1 : 0);
-  $("#r-luna").textContent = r.K > 0 ? Math.round(new Date().getFullYear() + (LUNA_KM - r.X) / r.K) : "∞";
+  $("#r-luna").textContent =
+    r.K > 0
+      ? Math.round(new Date().getFullYear() + (LUNA_KM - r.X) / r.K)
+      : "∞";
 
   const escalera = $("#escalera");
   escalera.innerHTML = "";
   viaje.escalera.forEach((d) => {
     const li = document.createElement("li");
-    li.className = `escalera__fila is-${d.estado === "superado" ? "superado" : d.estado === "siguiente" ? "siguiente" : "lejos"}`;
+    li.className = `escalera__fila is-${
+      d.estado === "superado"
+        ? "superado"
+        : d.estado === "siguiente"
+        ? "siguiente"
+        : "lejos"
+    }`;
     const km = document.createElement("span");
     km.className = "font-medium text-azul-scroll";
     km.textContent = `${fmt(d.km, d.km < 10 ? 1 : 0)} km`;
     const txt = document.createElement("span");
-    txt.textContent = `${d.estado === "superado" ? "✓ " : ""}${d.txt}${d.ref ? ` [${d.ref}]` : ""}`;
+    txt.textContent = `${d.estado === "superado" ? "✓ " : ""}${d.txt}${
+      d.ref ? ` [${d.ref}]` : ""
+    }`;
     li.append(km, txt);
     escalera.append(li);
   });
@@ -413,38 +709,77 @@ function mostrarResultado(r) {
 }
 
 const globo = $("#globo");
-globo.addEventListener("progress", (e) => { $("#globo-porcentaje").textContent = `${Math.round(e.detail.totalProgress * 100)} %`; });
+globo.addEventListener("progress", (e) => {
+  $("#globo-porcentaje").textContent = `${Math.round(
+    e.detail.totalProgress * 100
+  )} %`;
+});
 globo.addEventListener("load", () => ($("#globo-carga").hidden = true));
-globo.addEventListener("error", () => { $("#globo-carga").textContent = "No se ha podido cargar el globo."; });
+globo.addEventListener("error", () => {
+  $("#globo-carga").textContent = "No se ha podido cargar el globo.";
+});
 
 async function animarGlobo(viaje) {
-  if (!globo.loaded) await new Promise((ok) => globo.addEventListener("load", ok, { once: true }));
+  if (!globo.loaded)
+    await new Promise((ok) =>
+      globo.addEventListener("load", ok, { once: true })
+    );
   const { ruta } = viaje;
   const dibujo = Ciudades.dibujarRuta(globo, ruta);
-  const [lon, lat] = [dibujo.centro[0], dibujo.centro[1] * (dibujo.angulo < 30 ? 1 : 0.6)];
+  const [lon, lat] = [
+    dibujo.centro[0],
+    dibujo.centro[1] * (dibujo.angulo < 30 ? 1 : 0.6),
+  ];
   const distancia = dibujo.angulo < 8 ? 4.6 : dibujo.angulo < 45 ? 5 : 5.4;
   const parcial = !ruta.vuelta && ruta.fraccion < 1;
   $("#globo-pie").textContent = ruta.vuelta
     ? `${ruta.origen.nombre} → la vuelta al mundo · arrástralo para girarlo.`
-    : `${ruta.origen.nombre} → ${ruta.destino.nombre}${parcial ? ` (${Math.round(ruta.fraccion * 100)} %)` : ""} · arrástralo para girarlo.`;
+    : `${ruta.origen.nombre} → ${ruta.destino.nombre}${
+        parcial ? ` (${Math.round(ruta.fraccion * 100)} %)` : ""
+      } · arrástralo para girarlo.`;
 
   const cam = { th: 0, ph: 75, d: 4.6 };
-  const ponerCamara = () => (globo.cameraOrbit = `${cam.th}deg ${cam.ph}deg ${cam.d}m`);
+  const ponerCamara = () =>
+    (globo.cameraOrbit = `${cam.th}deg ${cam.ph}deg ${cam.d}m`);
   const arrancar = () => {
-    if (reduceMotion) { Object.assign(cam, { th: lon, ph: 90 - lat, d: distancia }); ponerCamara(); Ciudades.animarRuta(dibujo); return; }
-    gsap.to(cam, { th: lon, ph: 90 - lat, d: distancia, duration: 1.8, ease: "power3.inOut", onUpdate: ponerCamara });
+    if (reduceMotion) {
+      Object.assign(cam, { th: lon, ph: 90 - lat, d: distancia });
+      ponerCamara();
+      Ciudades.animarRuta(dibujo);
+      return;
+    }
+    gsap.to(cam, {
+      th: lon,
+      ph: 90 - lat,
+      d: distancia,
+      duration: 1.8,
+      ease: "power3.inOut",
+      onUpdate: ponerCamara,
+    });
     gsap.delayedCall(0.6, () => Ciudades.animarRuta(dibujo));
   };
-  ScrollTrigger.create({ trigger: globo, start: "top 75%", once: true, onEnter: arrancar });
+  ScrollTrigger.create({
+    trigger: globo,
+    start: "top 75%",
+    once: true,
+    onEnter: arrancar,
+  });
 }
 
 function animarResultado(r) {
   const Xr = Math.round(r.X);
   const cifra = $("#r-x");
-  if (reduceMotion) { cifra.textContent = fmt(Xr); }
-  else {
+  if (reduceMotion) {
+    cifra.textContent = fmt(Xr);
+  } else {
     const o = { v: 0 };
-    gsap.to(o, { v: Xr, duration: 2.4, ease: "power3.out", delay: 1, onUpdate: () => (cifra.textContent = fmt(Math.round(o.v))) });
+    gsap.to(o, {
+      v: Xr,
+      duration: 2.4,
+      ease: "power3.out",
+      delay: 1,
+      onUpdate: () => (cifra.textContent = fmt(Math.round(o.v))),
+    });
   }
   const max = Math.max(r.X, r.M);
   gsap.set("#barra-tu", { width: `${(r.X / max) * 100}%` });
@@ -453,31 +788,72 @@ function animarResultado(r) {
   if (reduceMotion) return;
 
   gsap.from("#resultado .carne", {
-    rotate: -25, y: 120, opacity: 0, duration: 1, ease: "back.out(1.4)",
-    scrollTrigger: { trigger: "#resultado .carne", start: "top 90%", toggleActions: "play none none reverse" },
+    rotate: -25,
+    y: 120,
+    opacity: 0,
+    duration: 1,
+    ease: "back.out(1.4)",
+    scrollTrigger: {
+      trigger: "#resultado .carne",
+      start: "top 90%",
+      toggleActions: "play none none reverse",
+    },
   });
 
   gsap.from("#barra-tu, #barra-media", {
-    scaleX: 0, stagger: 0.2, ease: "none",
-    scrollTrigger: { trigger: "#mundo .barras", start: "top 85%", end: "top 40%", scrub: 1 },
+    scaleX: 0,
+    stagger: 0.2,
+    ease: "none",
+    scrollTrigger: {
+      trigger: "#mundo .barras",
+      start: "top 85%",
+      end: "top 40%",
+      scrub: 1,
+    },
   });
   gsap.from("#barra-pulgar, #piernas .barra-comparacion--media", {
-    scaleX: 0, ease: "power2.out", duration: 1, stagger: 0.2,
-    scrollTrigger: { trigger: "#piernas", start: "top 60%", toggleActions: "play none none reverse" },
+    scaleX: 0,
+    ease: "power2.out",
+    duration: 1,
+    stagger: 0.2,
+    scrollTrigger: {
+      trigger: "#piernas",
+      start: "top 60%",
+      toggleActions: "play none none reverse",
+    },
   });
 }
 
 $("#compartir").addEventListener("click", async () => {
-  const texto = `Mi pulgar ha scrolleado ${$("#r-x").textContent} km. ¿Y el tuyo? · scrollmeter`;
+  const texto = `Mi pulgar ha scrolleado ${
+    $("#r-x").textContent
+  } km. ¿Y el tuyo? · scrollmeter`;
   try {
-    if (navigator.share) await navigator.share({ title: "scrollmeter", text: texto, url: location.href });
-    else { await navigator.clipboard.writeText(`${texto} ${location.href}`); $("#compartir").textContent = "¡Copiado! ✓"; }
-  } catch {  }
+    if (navigator.share)
+      await navigator.share({
+        title: "scrollmeter",
+        text: texto,
+        url: location.href,
+      });
+    else {
+      await navigator.clipboard.writeText(`${texto} ${location.href}`);
+      $("#compartir").textContent = "¡Copiado! ✓";
+    }
+  } catch {}
 });
 
 $(".desplegable")?.addEventListener("toggle", (e) => {
   ScrollTrigger.refresh();
-  if (e.target.open && !reduceMotion) gsap.fromTo(".escalera__fila", { x: -30, opacity: 0 }, { x: 0, opacity: 1, stagger: 0.05, duration: 0.4 });
+  if (e.target.open && !reduceMotion)
+    gsap.fromTo(
+      ".escalera__fila",
+      { x: -30, opacity: 0 },
+      { x: 0, opacity: 1, stagger: 0.05, duration: 0.4 }
+    );
 });
-
+if (reduceMotion) {
+  const video = $("#video-tiktok");
+  video.autoplay = false;
+  video.pause();
+}
 window.addEventListener("load", () => ScrollTrigger.refresh());

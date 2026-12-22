@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
   <head>
     <meta charset="utf-8" />
@@ -45,8 +45,8 @@
         --color-noche-tinta: #a1a1a8;
 
         --font-titulo: "Inter Tight", "Inter", system-ui, sans-serif;
-        --font-sans:
-          "Inter", -apple-system, "SF Pro Text", system-ui, sans-serif;
+        --font-sans: "Inter", -apple-system, "SF Pro Text", system-ui,
+          sans-serif;
 
         --text-display: clamp(3.5rem, 9vw, 6.5rem);
         --text-display--line-height: 0.95;
@@ -97,7 +97,7 @@
             <span class="captcha__casilla" aria-hidden="true"></span>
             <span class="text-cuerpo font-medium">I'm a scroller</span>
           </button>
-          <span class="text-4xl" aria-hidden="true">📱</span>
+          <span class="text-4xl" aria-hidden="true">👈🏽</span>
         </div>
       </div>
     </div>
@@ -154,8 +154,8 @@
             ><span class="inline-block">meter.</span>
           </h1>
           <p class="cuerpo mx-auto mt-6 max-w-2xl">
-            Hemos creado una web para calcular un dato que probablemente a nadie
-            le apetezca saber pero consideramos que está interesante y guay xd.
+            Hemos creado una web para calcular un dato que probablemente nadie
+            necesite saber pero consideramos que está interesante y guay xd.
           </p>
           <div
             class="mt-10 flex flex-col items-center gap-6 md:flex-row md:justify-center"
@@ -204,7 +204,7 @@
           >🤩</span
         >
         <span
-          class="deco hidden lg:block right-[18%] top-[69%] w-[220px]"
+          class="deco hidden lg:block right-[16%] top-[69%] w-[220px]"
           style="--d: 7s"
           aria-hidden="true"
           ><img src="assets/img/gatos.png" alt=""
@@ -344,7 +344,7 @@
               aria-label="Conversación de ejemplo"
             >
               <p class="chat__msg self-start">
-                <span class="burbuja">¿sigues despierto?</span>
+                <span class="burbuja">sigues despierto?</span>
               </p>
               <p class="chat__msg self-end text-right">
                 <span class="burbuja burbuja--azul">un vídeo más y lo dejo</span
@@ -356,50 +356,29 @@
             </div>
           </div>
 
-          <div
-            class="relative mx-auto grid w-full max-w-lg gap-6 sm:grid-cols-2 lg:block lg:h-[620px]"
-          >
-            <article
-              class="ventana ventana-a lg:absolute lg:left-0 lg:top-0 lg:w-[300px] lg:-rotate-3"
-            >
-              <div class="ventana__barra"></div>
-              <div class="ventana__cuerpo">
-                <p
-                  class="text-center text-[8rem] leading-none"
-                  aria-hidden="true"
-                >
-                  🔋
-                </p>
-                <p class="ventana__dato mt-4">12 %</p>
-                <p class="ventana__texto mt-2 max-w-[170px]">
-                  Y aun así: «un vídeo más».
-                </p>
-              </div>
-            </article>
-            <article
-              class="ventana ventana-b lg:absolute lg:right-0 lg:top-28 lg:w-[310px] lg:rotate-3"
-            >
-              <div class="ventana__barra"></div>
-              <div class="ventana__cuerpo">
-                <img
-                  src="assets/img/gatos.png"
-                  alt="Tres gatitos bailando de pie"
-                  class="mx-auto w-[230px]"
-                />
-                <p class="ventana__dato mt-4">02:47</p>
-                <p class="ventana__texto mt-2">
-                  Martes de madrugada. Pero mira estos gatos.
-                </p>
-              </div>
+          <div class="relative mx-auto w-[270px] max-w-full">
+            <article class="ventana ventana-a lg:rotate-3">
+              <div class="ventana__barra">tungtung</div>
+              <video
+                id="video-tiktok"
+                class="block aspect-[9/16] w-full object-cover"
+                src="assets/video/tiktok.mp4"
+                autoplay
+                muted
+                loop
+                playsinline
+                controls
+                aria-label="Vídeo vertical estilo TikTok"
+              ></video>
             </article>
             <span
-              class="deco -right-4 -top-6 w-[84px] hidden lg:block latido"
+              class="deco -right-16 -top-6 w-[84px] hidden lg:block latido"
               style="--r: 12deg"
               aria-hidden="true"
               ><img src="assets/img/like.png" alt=""
             /></span>
             <span
-              class="deco left-[30%] bottom-0 hidden lg:block"
+              class="deco -left-20 bottom-10 hidden lg:block"
               style="--r: -10deg"
               aria-hidden="true"
               >😭</span
@@ -435,7 +414,7 @@
         </h2>
         <p class="cuerpo lectura mx-auto mt-10 max-w-3xl">
           Somos cuatro estudiantes que scrolleamos demasiado.
-          <strong>Scrollmeter</strong> informa con datos reales y sin sermones.
+          <strong>Scrollmeter</strong> informa con datos reales y sin juzgarte.
         </p>
 
         <ul
@@ -1121,7 +1100,7 @@
           >👀</span
         >
         <span
-          class="deco left-[8%] bottom-[4%] w-[220px] hidden lg:block"
+          class="deco left-[8%] bottom-[20%] w-[220px] hidden lg:block"
           style="--r: -7deg; --d: 6s; --t: 9.5px"
           aria-hidden="true"
           ><img src="assets/img/niña.jpeg" alt=""
@@ -1212,7 +1191,7 @@
             role="group"
             aria-label="Tu carné de scroller"
           >
-            <img src="assets/img/bed.jpeg" alt="" />
+            <img id="r-foto" src="assets/img/carne-domingo.jpg" alt="" />
             <div>
               <p class="carne__titulo" id="r-nivel">Scroller</p>
               <p>Since: <span id="r-desde">2020</span></p>
@@ -1315,7 +1294,8 @@
           <p class="km-gigante mt-6" id="r-luna">…</p>
           <p class="cuerpo mx-auto mt-6 max-w-3xl">
             Vas a <strong><span id="r-k">0</span> km al año</strong> y la Luna
-            está a 384.400 km<sup><a href="#f12">[12]</a></sup>. Paciencia.
+            está a 384.400 km<sup><a href="#f12">[12]</a></sup
+            >. Paciencia.
           </p>
         </div>
         <span
@@ -1363,7 +1343,8 @@
                 <div>
                   <p class="ventana__dato text-azul-scroll">32 cm</p>
                   <p class="ventana__texto mt-2">
-                    mide una barra de fuet<sup><a href="#f16">[16]</a></sup>.
+                    mide una barra de fuet<sup><a href="#f16">[16]</a></sup
+                    >.
                   </p>
                 </div>
                 <div>
@@ -1398,8 +1379,9 @@
               tamaño de <span id="r-papel-objeto">…</span>.
             </h2>
             <p class="cuerpo mt-6">
-              Son <span class="r-x-texto">0</span> km de papel bien enrollado. Un
-              rollo normal mide 11 cm de diámetro<sup><a href="#f17">[17]</a></sup
+              Son <span class="r-x-texto">0</span> km de papel bien enrollado.
+              Un rollo normal mide 11 cm de diámetro<sup
+                ><a href="#f17">[17]</a></sup
               >.
             </p>
             <p class="cuerpo mt-8 font-medium">
@@ -1414,13 +1396,21 @@
               <div class="ventana__barra"></div>
               <div class="ventana__cuerpo grid gap-8">
                 <div>
-                  <p class="ventana__dato text-azul-scroll" id="r-papel-diametro">
+                  <p
+                    class="ventana__dato text-azul-scroll"
+                    id="r-papel-diametro"
+                  >
                     0 m
                   </p>
-                  <p class="ventana__texto mt-2">de diámetro tendría tu rollo.</p>
+                  <p class="ventana__texto mt-2">
+                    de diámetro tendría tu rollo.
+                  </p>
                 </div>
                 <div>
-                  <p class="ventana__dato text-azul-scroll" id="r-papel-duracion">
+                  <p
+                    class="ventana__dato text-azul-scroll"
+                    id="r-papel-duracion"
+                  >
                     0 años
                   </p>
                   <p class="ventana__texto mt-2">
@@ -1717,8 +1707,7 @@
                 >).
               </li>
               <li id="f17">
-                [17] Rollo de casa: 30 m de papel doble con hojas de 11,5 cm
-                (<a
+                [17] Rollo de casa: 30 m de papel doble con hojas de 11,5 cm (<a
                   class="underline"
                   href="https://www.chilevision.cl/noticias/nacional/te-habias-dado-cuenta-el-papel-higienico-redujo-su-ancho-pero-mantiene-sus-metros/amp/"
                   target="_blank"
