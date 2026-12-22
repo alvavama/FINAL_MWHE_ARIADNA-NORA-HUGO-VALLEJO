@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
   <head>
     <meta charset="utf-8" />
@@ -45,8 +45,8 @@
         --color-noche-tinta: #a1a1a8;
 
         --font-titulo: "Inter Tight", "Inter", system-ui, sans-serif;
-        --font-sans: "Inter", -apple-system, "SF Pro Text", system-ui,
-          sans-serif;
+        --font-sans:
+          "Inter", -apple-system, "SF Pro Text", system-ui, sans-serif;
 
         --text-display: clamp(3.5rem, 9vw, 6.5rem);
         --text-display--line-height: 0.95;
@@ -949,7 +949,9 @@
               >
             </legend>
             <div class="max-w-xl">
-              <label for="horas" class="sr-only">Horas de pantalla al día</label>
+              <label for="horas" class="sr-only"
+                >Horas de pantalla al día</label
+              >
               <output for="horas" id="horas-valor" class="km-gigante block"
                 >3 h</output
               >
@@ -965,7 +967,11 @@
               <p class="nota mt-2 flex justify-between" aria-hidden="true">
                 <span>30 min</span><span>24 h</span>
               </p>
-              <p id="horas-reaccion" class="reaccion mt-6" aria-live="polite"></p>
+              <p
+                id="horas-reaccion"
+                class="reaccion mt-6"
+                aria-live="polite"
+              ></p>
             </div>
             <button type="button" class="glass mt-8" data-siguiente>
               Siguiente →
@@ -1557,9 +1563,8 @@
           <h2 class="titular max-w-4xl" id="r-mundo-titular"></h2>
           <p class="cuerpo mt-6 max-w-3xl">
             La media mundial<sup><a href="#f8">[8]</a></sup> habría scrolleado
-            <strong><span id="r-m">0</span> km</strong> en el mismo
-            tiempo. Tú llevas
-            <strong><span class="r-x-texto">0</span> km</strong>.
+            <strong><span id="r-m">0</span> km</strong> en el mismo tiempo. Tú
+            llevas <strong><span class="r-x-texto">0</span> km</strong>.
           </p>
 
           <div class="barras mt-14 grid gap-6">
