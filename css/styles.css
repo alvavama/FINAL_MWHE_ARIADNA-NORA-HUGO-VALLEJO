@@ -258,6 +258,17 @@
   }
   .deco img { width: 100%; height: auto; }
 
+  /* ---------- emojis de Apple como imagen (js/emojis.js) ----------
+     Miden lo mismo que la letra que los rodea: 1em de alto */
+  .emoji {
+    display: inline-block;
+    width: auto;
+    height: 1em;
+    vertical-align: -0.12em;
+    user-select: none;
+  }
+  .deco .emoji { width: auto; height: 1em; vertical-align: top; }
+
   /* ---------- selección de texto (quiénes somos) ---------- */
   .seleccion {
     position: relative;
