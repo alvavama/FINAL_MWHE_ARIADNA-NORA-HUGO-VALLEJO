@@ -575,7 +575,12 @@ function calcular(r) {
 const textoAnos = (N) =>
   N < 1 ? "unos meses" : N === 1 ? "1 año" : `${fmt(N, N % 1 ? 1 : 0)} años`;
 
+let calculando = false;
+
 function empezarCarga() {
+  // Evita que un doble clic calcule dos veces y deje el resultado oculto
+  if (calculando) return;
+  calculando = true;
   const carga = $("#carga");
   carga.hidden = false;
   document.body.classList.add("cargando");
@@ -594,6 +599,7 @@ function empezarCarga() {
       $("#carga-barra").setAttribute("aria-valuenow", Math.round(estado.p));
     },
     onComplete: () => {
+      calculando = false;
       document.body.classList.remove("cargando");
       mostrarResultado(calcular(respuestas));
     },
