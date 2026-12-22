@@ -105,7 +105,7 @@
     background: var(--color-azul-scroll);
     color: #fff;
     font-weight: 500;
-    box-shadow: 0 4px 10px rgb(10 129 255 / .3);
+    box-shadow: none;
   }
   .menu__link--cta:hover { background: #0a6fe0; transform: translateY(-1px); }
   .menu__link--cta[aria-current="true"] { box-shadow: 0 0 0 3px rgb(10 129 255 / .3); }
@@ -127,7 +127,7 @@
     background:
       radial-gradient(60% 40% at 50% 10%, rgb(181 164 246 / .45), rgb(171 168 246 / .19) 55%, transparent),
       linear-gradient(180deg, rgb(136 182 237 / .68) 0%, rgb(121 171 217 / .69) 23%, rgb(118 170 216 / .72) 68%, rgb(133 185 230 / .69) 86%, rgb(191 234 255 / .76) 100%);
-    box-shadow: 0 6.3px 11.7px #568ec738, 0 2.7px 3.6px #305d9954, inset 0 2.7px 4.5px #e2f1ff9e, inset 0 -2.7px 5.4px #e1f7ffeb;
+    box-shadow: inset 0 2.7px 4.5px #e2f1ff9e, inset 0 -2.7px 5.4px #e1f7ffeb;   /* sin brillo exterior */
     transition: transform .2s ease, box-shadow .2s ease, filter .2s;
   }
   .glass:hover { transform: translateY(-2px) scale(1.02); filter: saturate(1.2); }
@@ -140,8 +140,8 @@
     border-color: var(--color-gris-niebla);
     box-shadow: 0 4px 14px rgb(0 0 0 / .06);
     font-size: var(--text-cuerpo);
+    display: inline-block;   /* el emoji fluye con el texto, no como pieza suelta */
     text-align: right;
-    justify-content: flex-end;
     max-width: min(30rem, 88%);
     text-wrap: balance;
   }
@@ -159,8 +159,12 @@
     position: relative;
     display: inline-block;
     max-width: 100%;
-    padding: .55rem 1.1rem;
+    --py: .55rem;
+    padding: var(--py) 1.1rem;
+    /* como en iMessage: con una línea es una píldora (radio = media línea + relleno)
+       y con varias las esquinas mantienen esa misma curva */
     border-radius: 1.7rem;
+    border-radius: calc(.5lh + var(--py));
     background: var(--bg);
     color: var(--fg);
     font-size: var(--text-cuerpo);
@@ -179,9 +183,19 @@
     transform: scaleX(-1);
   }
   .burbuja--azul { --bg: var(--color-azul-scroll); --fg: #fff; }
+  .burbuja--azul { border-bottom-left-radius: calc(.5lh + var(--py)); border-bottom-right-radius: .9rem; }
   .burbuja--azul::after { left: auto; right: -8px; transform: none; }
   /* mensaje que te llega: el rabito vuelve a la izquierda */
+  .burbuja:not(.burbuja--azul), .burbuja--recibida { border-bottom-left-radius: .9rem; }
+  .burbuja--recibida { border-bottom-right-radius: calc(.5lh + var(--py)); }
   .burbuja--recibida::after { left: -8px; right: auto; transform: scaleX(-1); }
+  /* pregunta de la calculadora: mensaje grande que te llega (gris, a la izquierda) */
+  .burbuja--pregunta {
+    --py: 1rem;
+    padding-inline: 2rem;
+    font-size: var(--text-titulo);
+    line-height: 1.15;
+  }
 
   /* ---------- ventana estilo macOS ---------- */
   .ventana {
@@ -260,6 +274,17 @@
     animation: flotar var(--d, 5s) ease-in-out infinite alternate;
   }
   .deco img { width: 100%; height: auto; }
+
+  /* ---------- emojis de Apple como imagen (js/emojis.js) ----------
+     Miden lo mismo que la letra que los rodea: 1em de alto */
+  .emoji {
+    display: inline-block;
+    width: auto;
+    height: 1em;
+    vertical-align: -0.12em;
+    user-select: none;
+  }
+  .deco .emoji { width: auto; height: 1em; vertical-align: top; }
 
   /* ---------- selección de texto (quiénes somos) ---------- */
   .seleccion {
@@ -400,6 +425,93 @@
   .escalera__fila.is-lejos { color: #a3a3ab; }
   .escalera__fila.is-lejos span:first-child { color: #8fbfff; }
 
+  /* ---------- buscador de ciudad (pregunta 8, js/ciudades.js) ---------- */
+  .campo-ciudad {
+    width: 100%;
+    padding: 1rem 1.5rem;
+    border: 1px solid var(--color-gris-niebla);
+    border-radius: 999px;
+    background: rgb(255 255 255 / .7);
+    color: inherit;
+    font-size: var(--text-cuerpo);
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .campo-ciudad:focus-visible { border-color: var(--color-azul-scroll); box-shadow: 0 0 0 4px rgb(10 129 255 / .25); }
+  .ciudad-lista {
+    position: absolute;
+    inset: calc(100% + .5rem) 0 auto 0;
+    z-index: 20;
+    max-height: 19rem;
+    overflow-y: auto;
+    padding: .4rem;
+    border: 1px solid var(--color-gris-niebla);
+    border-radius: 20px;
+    background: var(--color-superficie);
+    box-shadow: 0 18px 40px rgb(0 0 0 / .25);
+  }
+  .ciudad-lista__op {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .7rem 1rem;
+    border-radius: 12px;
+    text-align: left;
+    cursor: var(--cursor-mano), pointer;
+  }
+  .ciudad-lista__op:hover,
+  .ciudad-lista__op[aria-selected="true"] { background: rgb(10 129 255 / .18); }
+
+  /* ---------- desplegable «Ver otros sitios» ---------- */
+  .desplegable__titulo {
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+    padding: .8rem 1.4rem;
+    border: 1px solid var(--color-gris-niebla);
+    border-radius: 999px;
+    font-size: var(--text-cuerpo);
+    list-style: none;
+    cursor: var(--cursor-mano), pointer;
+    transition: background-color .2s;
+  }
+  .desplegable__titulo::-webkit-details-marker { display: none; }
+  .desplegable__titulo::after { content: "↓"; transition: rotate .3s; }
+  .desplegable[open] .desplegable__titulo::after { rotate: 180deg; }
+  .desplegable__titulo:hover { background: rgb(10 129 255 / .12); }
+  .desplegable__titulo:focus-visible { outline: 3px solid var(--color-azul-scroll); outline-offset: 3px; }
+
+  /* ---------- trazo del globo (hotspots de model-viewer) ---------- */
+  .ruta-punto {
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    transition: opacity .3s;
+  }
+  .ruta-punto:not([data-visible]) { opacity: 0; }   /* detrás del globo */
+  .ruta-punto__dot {
+    display: block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-azul-scroll);
+    transform: scale(0);
+  }
+  .ruta-punto--ciudad .ruta-punto__dot { width: 16px; height: 16px; border: 3px solid #fff; }
+  .ruta-punto--pendiente .ruta-punto__dot { background: transparent; border: 3px dashed var(--color-azul-scroll); box-shadow: none; }
+  .ruta-punto--pendiente .ruta-punto__nombre { opacity: .7; }
+  .ruta-punto__nombre {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    padding: .3rem .7rem;
+    border-radius: 999px;
+    background: rgb(0 0 0 / .75);
+    color: #fff;
+    font-size: .875rem;
+    white-space: nowrap;
+  }
+  .ruta-punto--abajo .ruta-punto__nombre { bottom: auto; top: calc(100% + 8px); }
+
   /* ---------- fuentes ---------- */
   .fuentes li { scroll-margin-top: 120px; }
   .fuentes li:target { background: #eaf3ff; border-radius: 6px; }
@@ -422,23 +534,41 @@
     color: #fff;
     border-color: #6ab2e9a3;
     background: linear-gradient(180deg, #0a56b8, #0a5fcc 60%, #2b84f0);
-    box-shadow: 0 6.3px 13.5px rgb(10 129 255 / .35), inset 0 2.7px 4.5px rgb(184 219 255 / .4), inset 0 -2.7px 5.4px rgb(184 219 255 / .4);
+    box-shadow: inset 0 2.7px 4.5px rgb(184 219 255 / .4), inset 0 -2.7px 5.4px rgb(184 219 255 / .4);   /* sin brillo exterior */
   }
+  /* respuestas planas, como burbujas de iMessage: azules y sin brillo ni borde */
   .noche .glass--opcion {
-    border-color: #578ecb99;
-    background: rgb(255 255 255 / .1);
-    box-shadow: 0 4px 14px rgb(10 129 255 / .14), inset 0 2.7px 4.5px rgb(184 219 255 / .16), inset 0 -2.7px 5.4px rgb(184 219 255 / .12);
+    border-color: transparent;
+    background: var(--color-azul-scroll);
+    color: #fff;
+    box-shadow: none;
   }
-  .noche .glass--opcion:hover { background: rgb(255 255 255 / .16); }
+  .noche .glass--opcion:hover { background: #0a6fe0; transform: none; filter: none; }
+  /* elegida: pasa a gris y le sale la cola a la derecha, como un mensaje que acabas de enviar */
   .noche .glass--opcion[aria-pressed="true"] {
-    border-color: #6ab2e9a3;
-    background: linear-gradient(180deg, #0a56b8, #0a5fcc 60%, #2b84f0);
+    background: var(--color-noche-pista);
+    border-bottom-right-radius: .9rem;
+  }
+  .noche .glass--opcion[aria-pressed="true"]::after {
+    content: "";
+    position: absolute;
+    right: -8px;
+    bottom: -2px;
+    width: 30px;
+    height: 22px;
+    background: var(--color-noche-pista);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 22'%3E%3Cpath d='M18 0v8c0 6 4 10 12 14C17 22 7 20 0 13c6 1 10-3 10-9V0z'/%3E%3C/svg%3E") no-repeat center / contain;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 22'%3E%3Cpath d='M18 0v8c0 6 4 10 12 14C17 22 7 20 0 13c6 1 10-3 10-9V0z'/%3E%3C/svg%3E") no-repeat center / contain;
   }
 
+  .noche .burbuja { --bg: var(--color-noche-pista); --fg: #fff; }   /* gris de iMessage en modo oscuro */
+  .noche .burbuja--azul { --bg: var(--color-azul-scroll); }
   .noche .carne { color: #000; } /* el carné es un objeto físico: sigue blanco */
   .noche .escalera__fila.is-superado { background: rgb(10 129 255 / .18); border-color: rgb(10 129 255 / .5); }
   .noche .escalera__fila.is-siguiente { border-color: var(--color-azul-scroll); }
   .noche .escalera__fila.is-lejos { color: #8e8e96; }
+  .noche .campo-ciudad { background: rgb(255 255 255 / .08); color: #fff; }
+  .noche .campo-ciudad::placeholder { color: #8e8e96; }
   .noche .fuentes li:target { background: rgb(10 129 255 / .22); }
 
   /* el corazón del like es transparente: blanco detrás para que no salga negro */

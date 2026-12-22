@@ -278,7 +278,7 @@ function mostrarPregunta(i, dir = 1) {
     atras.hidden = i === 0;
     $$(".progreso-pregunta", progreso).forEach((b, k) => b.classList.toggle("is-hecha", k <= i));
     if (!reduceMotion) gsap.from(nueva, { x: 60 * dir, opacity: 0, duration: 0.4, ease: "power2.out" });
-    $("button", nueva)?.focus({ preventScroll: true });
+    ($("input", nueva) || $("button", nueva))?.focus({ preventScroll: true });
   };
   if (actual === nueva || reduceMotion) return cambiar();
   gsap.to(actual, { x: -60 * dir, opacity: 0, duration: 0.25, onComplete: () => { gsap.set(actual, { clearProps: "all" }); cambiar(); } });
@@ -319,19 +319,14 @@ function avanzar(i) {
 const MEDIA_KM_ANO = 57;     // Sensor Tower 90 min/día × fórmula (R2)
 const ANDADO_KM_ANO = 1376;  // Althoff 2017: 4.961 pasos × 0,76 m × 365 (R3)
 const LUNA_KM = 384400;
-const ESCALERA = [
-  { km: 8.8, txt: "el Everest", frase: "escalar el Everest (8.849 m)… con el pulgar", ref: 13 },
-  { km: 67, txt: "Madrid–Toledo", frase: "de Madrid a Toledo" },
-  { km: 303, txt: "Madrid–Valencia", frase: "de Madrid a Valencia" },
-  { km: 505, txt: "Madrid–Barcelona", frase: "de Madrid a Barcelona" },
-  { km: 1053, txt: "Madrid–París", frase: "de Madrid a París" },
-  { km: 1869, txt: "Madrid–Berlín", frase: "de Madrid a Berlín" },
-  { km: 3440, txt: "Madrid–Moscú", frase: "de Madrid a Moscú" },
-  { km: 5768, txt: "Madrid–Nueva York (cruzando el Atlántico a nado, con el dedo)", frase: "de Madrid a Nueva York" },
-  { km: 10762, txt: "Madrid–Tokio", frase: "de Madrid a Tokio" },
-  { km: 40075, txt: "La vuelta a la Tierra por el ecuador", frase: "dar la vuelta a la Tierra", ref: 14 },
-  { km: LUNA_KM, txt: "De la Tierra a la Luna", frase: "a la Luna", ref: 12 },
-];
+
+// título del carné según los km
+function nivel(X) {
+  if (X < 50) return "Scroller de domingo";
+  if (X < 250) return "Scroller de fondo";
+  if (X < 1000) return "Maratoniano del feed";
+  return "Leyenda del infinite scroll";
+}
 
 function calcular(r) {
   const apps = r.apps?.length ? r.apps : [{ valor: 1, app: "TikTok" }];
@@ -346,19 +341,12 @@ function calcular(r) {
   return { X, N, D: cmDia / 100, K: kmAno, M, A, P: Math.abs(X / M - 1) * 100, Q: (X / A) * 100, contenidosDia };
 }
 
-function nivel(X) {
-  if (X < 50) return "Scroller de domingo";
-  if (X < 250) return "Scroller de fondo";
-  if (X < 1000) return "Maratoniano del feed";
-  return "Leyenda del infinite scroll";
-}
 
 const textoAnos = (N) => (N < 1 ? "unos meses" : N === 1 ? "1 año" : `${fmt(N, N % 1 ? 1 : 0)} años`);
 
 /* ---------------------------------------------------------
    7. Pantalla de carga
    --------------------------------------------------------- */
-const MENSAJES = ["sumando pulgares · restando dignidad", "midiendo tu pantalla en centímetros", "contando vídeos de gatos", "convirtiendo excusas en kilómetros", "casi… (eso dijiste ayer)"];
 function empezarCarga() {
   const carga = $("#carga");
   carga.hidden = false;
@@ -368,8 +356,6 @@ function empezarCarga() {
   irA(carga, { duration: 1 });
 
   const estado = { p: 0 };
-  let m = 0;
-  const rotar = setInterval(() => { m = (m + 1) % MENSAJES.length; $("#carga-mensaje").textContent = MENSAJES[m]; }, 900);
   gsap.to(estado, {
     p: 100, duration: reduceMotion ? 0.3 : 4.2, ease: "power1.inOut", delay: reduceMotion ? 0 : 0.8,
     onUpdate: () => {
@@ -377,7 +363,6 @@ function empezarCarga() {
       $("#carga-barra").setAttribute("aria-valuenow", Math.round(estado.p));
     },
     onComplete: () => {
-      clearInterval(rotar);
       document.body.classList.remove("cargando");
       mostrarResultado(calcular(respuestas));
     },
@@ -415,29 +400,24 @@ function mostrarResultado(r) {
   $("#r-piernas-cierre").textContent =
     r.Q < 10 ? "Tus piernas siguen ganando." : r.Q <= 50 ? "Tu pulgar ya les pisa los talones." : "Tu pulgar va a adelantar a tus piernas.";
 
-  // R4 · escalera de distancias
-  let idx = -1;
-  ESCALERA.forEach((d, i) => { if (r.X >= d.km) idx = i; });
-  const sig = ESCALERA[idx + 1];
-  $("#r-destino").textContent = idx >= 0 ? (idx === 0 ? `a ${ESCALERA[0].frase}` : ESCALERA[idx].frase) : "casi hasta la cima del Everest (y sin oxígeno)";
-  if (sig) {
-    const ant = idx >= 0 ? ESCALERA[idx].km : 0;
-    const pct = Math.round(((r.X - ant) / (sig.km - ant)) * 100);
-    $("#r-siguiente").textContent = `Y ya vas por el ${pct} % del camino ${sig.frase.startsWith("de ") ? "hasta " + sig.frase.replace(/^de Madrid a /, "") : "para " + sig.frase}.`;
-  }
+  // R4 · hasta dónde habrías llegado desde tu ciudad (js/ciudades.js)
+  const viaje = Ciudades.viaje(r.X);
+  $("#r-destino").textContent = viaje.frase;
+  $("#r-siguiente").textContent = viaje.progreso;
   $("#r-k").textContent = fmt(r.K, r.K < 10 ? 1 : 0);
   $("#r-luna").textContent = r.K > 0 ? Math.round(new Date().getFullYear() + (LUNA_KM - r.X) / r.K) : "∞";
 
+  // desplegable: otros sitios a los que habrías llegado
   const escalera = $("#escalera");
   escalera.innerHTML = "";
-  ESCALERA.forEach((d, i) => {
+  viaje.escalera.forEach((d) => {
     const li = document.createElement("li");
-    li.className = "escalera__fila" + (i <= idx ? " is-superado" : i === idx + 1 ? " is-siguiente" : " is-lejos");
+    li.className = `escalera__fila is-${d.estado === "superado" ? "superado" : d.estado === "siguiente" ? "siguiente" : "lejos"}`;
     const km = document.createElement("span");
     km.className = "font-medium text-azul-scroll";
     km.textContent = `${fmt(d.km, d.km < 10 ? 1 : 0)} km`;
     const txt = document.createElement("span");
-    txt.textContent = `${i <= idx ? "✓ " : ""}${d.txt}${d.ref ? ` [${d.ref}]` : ""}`;
+    txt.textContent = `${d.estado === "superado" ? "✓ " : ""}${d.txt}${d.ref ? ` [${d.ref}]` : ""}`;
     li.append(km, txt);
     escalera.append(li);
   });
@@ -445,62 +425,40 @@ function mostrarResultado(r) {
   ScrollTrigger.refresh();
   vigilarSecciones();
   animarResultado(r);
-  animarGlobo(r, idx);
+  animarGlobo(viaje);
   irA("#resultado", { duration: 1.2 });
   // en adelante el cuestionario y la carga no hacen falta para volver a bajar
 }
 
 /* ---------------------------------------------------------
-   9. Globo 3D: un trazo sale de Madrid y llega hasta donde ha llegado tu pulgar
-   models/globo.glb trae una animación «rutas» con un tramo por escalón de ESCALERA (lo genera tools/generar_globo.js);
-   en vez de reproducirla, movemos su currentTime con GSAP para dar un ease-out fuerte.
+   9. Globo 3D: un trazo sale de tu ciudad y llega hasta donde ha llegado tu pulgar
+   models/globo-tierra.glb es solo el globo (lo genera tools/generar_globo.js --solo-tierra);
+   el trazo son hotspots que coloca js/ciudades.js, así vale para cualquier ciudad del mundo.
    --------------------------------------------------------- */
 const globo = $("#globo");
-const rutasGlobo = fetch("models/rutas.json").then((res) => res.json());
 globo.addEventListener("progress", (e) => { $("#globo-porcentaje").textContent = `${Math.round(e.detail.totalProgress * 100)} %`; });
 globo.addEventListener("load", () => ($("#globo-carga").hidden = true));
 globo.addEventListener("error", () => { $("#globo-carga").textContent = "No se ha podido cargar el globo."; });
 
-// punto medio (lon, lat) entre dos puntos de la esfera, para centrar la cámara en la ruta
-function puntoMedio([lon1, lat1], [lon2, lat2]) {
-  const v = (lon, lat) => [Math.cos(lat * Math.PI / 180) * Math.sin(lon * Math.PI / 180), Math.sin(lat * Math.PI / 180), Math.cos(lat * Math.PI / 180) * Math.cos(lon * Math.PI / 180)];
-  const [a, b] = [v(lon1, lat1), v(lon2, lat2)], m = a.map((x, i) => x + b[i]);
-  return [Math.atan2(m[0], m[2]) * 180 / Math.PI, Math.atan2(m[1], Math.hypot(m[0], m[2])) * 180 / Math.PI];
-}
-
-async function animarGlobo(r, idx) {
-  const datos = await rutasGlobo;
+async function animarGlobo(viaje) {
   if (!globo.loaded) await new Promise((ok) => globo.addEventListener("load", ok, { once: true }));
-  // idx = último escalón superado: 1-8 → Toledo…Tokio (rutas 0-7), 9-10 → vuelta al mundo (ruta 8); antes de Toledo, tramo parcial hacia Toledo
-  const parcial = idx < 1;
-  const ruta = datos.rutas[parcial ? 0 : Math.min(idx, 9) - 1];
-  const p = parcial ? Math.min(1, r.X / ESCALERA[1].km) : 1;
-  const medio = ruta.nombre === "La vuelta al mundo" ? [datos.madrid[0], 15] : puntoMedio(datos.madrid, [ruta.lon, ruta.lat]);
-  const [lon, lat] = [medio[0], medio[1] * 0.6]; // mirar menos «desde arriba» para que se vean los dos extremos
-  // con fov 30° el globo (radio 1) y el trazo elevado (hasta 1,2) caben desde ~5 m; más cerca se corta por arriba y abajo
-  const distancia = ruta.largo < 0.12 ? 4.6 : ruta.largo < 0.7 ? 5 : 5.4;
-  $("#globo-pie").textContent = `Madrid → ${ruta.nombre}${parcial ? ` (${Math.round(p * 100)} %)` : ""} · arrástralo para girarlo.`;
+  const { ruta } = viaje;
+  const dibujo = Ciudades.dibujarRuta(globo, ruta);
+  // en rutas cortas miramos justo encima; en las largas, menos «desde arriba» para que se vean los dos extremos
+  const [lon, lat] = [dibujo.centro[0], dibujo.centro[1] * (dibujo.angulo < 30 ? 1 : 0.6)];
+  // con fov 30° el globo cabe entero desde ~5 m; en rutas cortas nos acercamos
+  const distancia = dibujo.angulo < 8 ? 4.6 : dibujo.angulo < 45 ? 5 : 5.4;
+  const parcial = !ruta.vuelta && ruta.fraccion < 1;
+  $("#globo-pie").textContent = ruta.vuelta
+    ? `${ruta.origen.nombre} → la vuelta al mundo · arrástralo para girarlo.`
+    : `${ruta.origen.nombre} → ${ruta.destino.nombre}${parcial ? ` (${Math.round(ruta.fraccion * 100)} %)` : ""} · arrástralo para girarlo.`;
 
-  globo.animationName = "rutas";
-  await globo.updateComplete; // sin esto la animación aún no existe y currentTime no hace nada
-  globo.pause();
-  const fin = ruta.ini + datos.duracion * p, cam = { th: 0, ph: 75, d: 4.6 };
+  const cam = { th: 0, ph: 75, d: 4.6 };
   const ponerCamara = () => (globo.cameraOrbit = `${cam.th}deg ${cam.ph}deg ${cam.d}m`);
   const arrancar = () => {
-    if (reduceMotion) { Object.assign(cam, { th: lon, ph: 90 - lat, d: distancia }); ponerCamara(); globo.currentTime = fin; return; }
-    globo.currentTime = ruta.ini - 0.03; // todo el trazo aún apagado
+    if (reduceMotion) { Object.assign(cam, { th: lon, ph: 90 - lat, d: distancia }); ponerCamara(); Ciudades.animarRuta(dibujo); return; }
     gsap.to(cam, { th: lon, ph: 90 - lat, d: distancia, duration: 1.8, ease: "power3.inOut", onUpdate: ponerCamara });
-    const t = { v: ruta.ini - 0.03 };
-    // expo.out: el trazo sale disparado y frena al llegar
-    gsap.to(t, {
-      v: fin, duration: 2.6, delay: 0.5, ease: "expo.out", onUpdate: () => (globo.currentTime = t.v),
-      // con el trazo completo, un destello recorre la ruta una y otra vez
-      onComplete: () => {
-        if (parcial) return;
-        const u = { v: fin };
-        gsap.to(u, { v: fin + datos.destello, duration: 2.4, ease: "power1.inOut", repeat: -1, repeatDelay: 0.8, onUpdate: () => (globo.currentTime = u.v) });
-      },
-    });
+    gsap.delayedCall(0.6, () => Ciudades.animarRuta(dibujo));
   };
   ScrollTrigger.create({ trigger: globo, start: "top 75%", once: true, onEnter: arrancar });
 }
@@ -519,6 +477,11 @@ function animarResultado(r) {
   gsap.set("#barra-pulgar", { width: `${Math.min(r.Q, 100)}%` });
   if (reduceMotion) return;
 
+  gsap.from("#resultado .carne", {
+    rotate: -25, y: 120, opacity: 0, duration: 1, ease: "back.out(1.4)",
+    scrollTrigger: { trigger: "#resultado .carne", start: "top 90%", toggleActions: "play none none reverse" },
+  });
+
   // Barras «Tú» vs «Media mundial» crecen con el scroll (scrub)
   gsap.from("#barra-tu, #barra-media", {
     scaleX: 0, stagger: 0.2, ease: "none",
@@ -527,14 +490,6 @@ function animarResultado(r) {
   gsap.from("#barra-pulgar, #piernas .barra-comparacion--media", {
     scaleX: 0, ease: "power2.out", duration: 1, stagger: 0.2,
     scrollTrigger: { trigger: "#piernas", start: "top 60%", toggleActions: "play none none reverse" },
-  });
-  gsap.fromTo(".escalera__fila", { x: -40, opacity: 0 }, {
-    x: 0, opacity: 1, stagger: 0.06, duration: 0.5,
-    scrollTrigger: { trigger: "#escalera", start: "top 80%", toggleActions: "play none none reverse" },
-  });
-  gsap.from("#resultado .carne", {
-    rotate: -25, y: 120, opacity: 0, duration: 1, ease: "back.out(1.4)",
-    scrollTrigger: { trigger: "#resultado .carne", start: "top 90%", toggleActions: "play none none reverse" },
   });
 }
 
@@ -547,6 +502,12 @@ $("#compartir").addEventListener("click", async () => {
     if (navigator.share) await navigator.share({ title: "infinite scroll", text: texto, url: location.href });
     else { await navigator.clipboard.writeText(`${texto} ${location.href}`); $("#compartir").textContent = "¡Copiado! ✓"; }
   } catch { /* el usuario canceló */ }
+});
+
+// Desplegable «Ver otros sitios»: las filas entran una a una al abrirlo
+$(".desplegable")?.addEventListener("toggle", (e) => {
+  ScrollTrigger.refresh();
+  if (e.target.open && !reduceMotion) gsap.fromTo(".escalera__fila", { x: -30, opacity: 0 }, { x: 0, opacity: 1, stagger: 0.05, duration: 0.4 });
 });
 
 window.addEventListener("load", () => ScrollTrigger.refresh());
