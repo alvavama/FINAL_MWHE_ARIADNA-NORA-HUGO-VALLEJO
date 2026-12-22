@@ -1,567 +1,1541 @@
 <!DOCTYPE html>
 <html lang="es">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>infinite scroll · ¿cuántos km has scrolleado?</title>
-  <meta name="description" content="Una web que traduce cuánto scrolleas a distancia física. Responde unas preguntas y descubre cuántos kilómetros ha recorrido tu pulgar.">
-  <meta name="theme-color" content="#0A81FF">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2714%27 fill=%27%230A81FF%27/%3E%3C/svg%3E">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>infinite scroll · ¿cuántos km has scrolleado?</title>
+    <meta
+      name="description"
+      content="Una web que traduce cuánto scrolleas a distancia física. Responde unas preguntas y descubre cuántos kilómetros ha recorrido tu pulgar."
+    />
+    <meta name="theme-color" content="#0A81FF" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2714%27 fill=%27%230A81FF%27/%3E%3C/svg%3E"
+    />
 
-  <!-- Tipografías: Inter Tight (títulos) e Inter (texto) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Inter+Tight:wght@500&display=swap" rel="stylesheet">
+    <!-- Tipografías: Inter Tight (títulos) e Inter (texto) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Inter+Tight:wght@500&display=swap"
+      rel="stylesheet"
+    />
 
-  <!-- Lenis (scroll suave) -->
-  <link rel="stylesheet" href="https://unpkg.com/lenis@1.3.4/dist/lenis.css">
+    <!-- Lenis (scroll suave) -->
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/lenis@1.3.4/dist/lenis.css"
+    />
 
-  <!-- Tailwind v4 · Play CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-  <style type="text/tailwindcss">
-    @theme static {
-      /* Paleta MWHE · tokens */
-      --color-azul-scroll: #0A81FF;
-      --color-gris-niebla: #E4E3E9;
-      --color-hueso: #F9F9F9;
-      --color-punto: #D0D0D0;
-      --color-tinta: #5F5F66;
-      --color-negro: #000000;
-      --color-blanco: #FFFFFF;
-      --color-superficie: #FFFFFF;
-      --color-superficie-alta: #F6F6F8;
-      --color-borde: #D9D9DE;
+    <!-- Tailwind v4 · Play CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme static {
+        /* Paleta MWHE · tokens */
+        --color-azul-scroll: #0a81ff;
+        --color-gris-niebla: #e4e3e9;
+        --color-hueso: #f9f9f9;
+        --color-punto: #d0d0d0;
+        --color-tinta: #5f5f66;
+        --color-negro: #000000;
+        --color-blanco: #ffffff;
+        --color-superficie: #ffffff;
+        --color-superficie-alta: #f6f6f8;
+        --color-borde: #d9d9de;
 
-      /* Modo oscuro (del cuestionario a los créditos): los aplica la clase .noche en styles.css */
-      --color-noche-fondo: #000000;
-      --color-noche-superficie: #1C1C1E;
-      --color-noche-superficie-alta: #2C2C2E;
-      --color-noche-pista: #3A3A3C;
-      --color-noche-tinta: #A1A1A8;
+        /* Modo oscuro (del cuestionario a los créditos): los aplica la clase .noche en styles.css */
+        --color-noche-fondo: #000000;
+        --color-noche-superficie: #1c1c1e;
+        --color-noche-superficie-alta: #2c2c2e;
+        --color-noche-pista: #3a3a3c;
+        --color-noche-tinta: #a1a1a8;
 
-      /* Tipografías */
-      --font-titulo: "Inter Tight", "Inter", system-ui, sans-serif;
-      --font-sans: "Inter", -apple-system, "SF Pro Text", system-ui, sans-serif;
+        /* Tipografías */
+        --font-titulo: "Inter Tight", "Inter", system-ui, sans-serif;
+        --font-sans: "Inter", -apple-system, "SF Pro Text", system-ui,
+          sans-serif;
 
-      /* Tamaños de texto: solo tres. display = hero, km y numerales · titulo = titulares · cuerpo = todo lo demás */
-      --text-display: clamp(3.5rem, 9vw, 6.5rem);
-      --text-display--line-height: .95;
-      --text-titulo: clamp(1.875rem, 4vw, 2.75rem);
-      --text-titulo--line-height: 1.1;
-      --text-cuerpo: clamp(1.0625rem, 1.4vw, 1.1875rem);
-      --text-cuerpo--line-height: 1.45;
+        /* Tamaños de texto: solo tres. display = hero, km y numerales · titulo = titulares · cuerpo = todo lo demás */
+        --text-display: clamp(3.5rem, 9vw, 6.5rem);
+        --text-display--line-height: 0.95;
+        --text-titulo: clamp(1.875rem, 4vw, 2.75rem);
+        --text-titulo--line-height: 1.1;
+        --text-cuerpo: clamp(1.0625rem, 1.4vw, 1.1875rem);
+        --text-cuerpo--line-height: 1.45;
 
-      /* Radios */
-      --radius-pill: 999px;
-      --radius-ventana: 14px;
-      --radius-tarjeta: 22px;
-      --radius-check: 12px;
-    }
-  </style>
+        /* Radios */
+        --radius-pill: 999px;
+        --radius-ventana: 14px;
+        --radius-tarjeta: 22px;
+        --radius-check: 12px;
+      }
+    </style>
 
-  <!-- Estilos propios (@layer + @keyframes) -->
-  <link rel="stylesheet" href="css/styles.css">
+    <!-- Estilos propios (@layer + @keyframes) -->
+    <link rel="stylesheet" href="css/styles.css" />
 
-  <!-- model-viewer (modelo 3D) -->
-  <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js"></script>
-</head>
+    <!-- model-viewer (modelo 3D) -->
+    <script
+      type="module"
+      src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js"
+    ></script>
+  </head>
 
-<body class="bloqueado font-sans text-negro antialiased">
-  <a class="sr-only-focusable fixed left-4 top-4 z-[100] rounded-pill bg-azul-scroll px-4 py-2 text-blanco" href="#contexto">Saltar al contenido</a>
+  <body class="bloqueado font-sans text-negro antialiased">
+    <a
+      class="sr-only-focusable fixed left-4 top-4 z-[100] rounded-pill bg-azul-scroll px-4 py-2 text-blanco"
+      href="#contexto"
+      >Saltar al contenido</a
+    >
 
-  <div class="fondo-puntos" aria-hidden="true"></div>
+    <div class="fondo-puntos" aria-hidden="true"></div>
 
-  <!-- =====================================================
+    <!-- =====================================================
        00 · ENTRADA · «I'm a scroller» (captcha)
        ===================================================== -->
-  <div id="entrada" class="fixed inset-0 z-[90] grid place-items-center bg-blanco/80 p-5 backdrop-blur-md" role="dialog" aria-modal="true" aria-label="Entrada: confirma que eres un scroller">
-    <div class="w-full max-w-xl">
-      <div class="captcha flex items-center justify-between gap-4 p-4 md:p-5">
-        <button id="captcha-casilla" type="button" class="flex items-center gap-4 text-left" aria-pressed="false">
-          <span class="captcha__casilla" aria-hidden="true"></span>
-          <span class="text-cuerpo font-medium">I'm a scroller</span>
-        </button>
-        <span class="text-4xl" aria-hidden="true">📱</span>
+    <div
+      id="entrada"
+      class="fixed inset-0 z-[90] grid place-items-center bg-blanco/80 p-5 backdrop-blur-md"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Entrada: confirma que eres un scroller"
+    >
+      <div class="w-full max-w-xl">
+        <div class="captcha flex items-center justify-between gap-4 p-4 md:p-5">
+          <button
+            id="captcha-casilla"
+            type="button"
+            class="flex items-center gap-4 text-left"
+            aria-pressed="false"
+          >
+            <span class="captcha__casilla" aria-hidden="true"></span>
+            <span class="text-cuerpo font-medium">I'm a scroller</span>
+          </button>
+          <span class="text-4xl" aria-hidden="true">📱</span>
+        </div>
       </div>
     </div>
-  </div>
 
-  <!-- =====================================================
+    <!-- =====================================================
        MENÚ · píldora flotante (anclas con Lenis)
        ===================================================== -->
-  <header class="fixed inset-x-0 top-3 z-50 flex justify-center px-3 md:top-6">
-    <nav class="menu w-full max-w-max rounded-[28px] p-2 md:rounded-pill" aria-label="Menú principal">
-      <div class="flex items-center justify-between gap-2 md:hidden">
-        <a href="#inicio" class="menu__link font-medium">infinite scroll</a>
-        <button id="menu-boton" type="button" class="menu__link" aria-expanded="false" aria-controls="menu-lista">
-          <span class="sr-only">Abrir menú</span><span aria-hidden="true">☰</span>
-        </button>
-      </div>
-      <ul id="menu-lista" class="hidden flex-col gap-1 pt-2 md:flex md:flex-row md:pt-0">
-        <li><a class="menu__link" href="#inicio">Inicio</a></li>
-        <li><a class="menu__link" href="#contexto">Contexto</a></li>
-        <li><a class="menu__link" href="#datos">Los datos</a></li>
-        <li><a class="menu__link menu__link--cta" href="#cuestionario">Calculadora</a></li>
-      </ul>
-    </nav>
-  </header>
+    <header
+      class="fixed inset-x-0 top-3 z-50 flex justify-center px-3 md:top-6"
+    >
+      <nav
+        class="menu w-full max-w-max rounded-[28px] p-2 md:rounded-pill"
+        aria-label="Menú principal"
+      >
+        <div class="flex items-center justify-between gap-2 md:hidden">
+          <a href="#inicio" class="menu__link font-medium">infinite scroll</a>
+          <button
+            id="menu-boton"
+            type="button"
+            class="menu__link"
+            aria-expanded="false"
+            aria-controls="menu-lista"
+          >
+            <span class="sr-only">Abrir menú</span
+            ><span aria-hidden="true">☰</span>
+          </button>
+        </div>
+        <ul
+          id="menu-lista"
+          class="hidden flex-col gap-1 pt-2 md:flex md:flex-row md:pt-0"
+        >
+          <li><a class="menu__link" href="#inicio">Inicio</a></li>
+          <li><a class="menu__link" href="#contexto">Contexto</a></li>
+          <li><a class="menu__link" href="#datos">Los datos</a></li>
+          <li>
+            <a class="menu__link menu__link--cta" href="#cuestionario"
+              >Calculadora</a
+            >
+          </li>
+        </ul>
+      </nav>
+    </header>
 
-  <main>
-    <!-- =====================================================
+    <main>
+      <!-- =====================================================
          INTRODUCCIÓN
          ===================================================== -->
 
-    <!-- HERO -->
-    <section id="inicio" tabindex="-1" class="relative outline-none grid min-h-svh place-items-center overflow-hidden px-5 pb-20 pt-32 text-center" data-seccion="inicio">
-      <div class="relative z-10 max-w-7xl">
-        <p class="mb-4"><span class="burbuja">hello, scroller 👋</span></p>
-        <h1 class="hero-titulo text-display font-medium leading-[.95] tracking-[-.02em] md:whitespace-nowrap">
-          <span class="inline-block">infinite</span> <span class="inline-block">scroll.</span>
-        </h1>
-        <p class="cuerpo mx-auto mt-6 max-w-2xl">Una web que traduce cuánto scrolleas a distancia física. Spoiler: es mucha.</p>
-        <div class="mt-10 flex flex-col items-center gap-6 md:flex-row md:justify-center">
-          <a href="#contexto" class="glass">Empieza a scrollear <span class="rebote" aria-hidden="true">↓</span></a>
-        </div>
-      </div>
-
-      <!-- decoración -->
-      <div class="carne deco hidden lg:grid left-[6%] top-[18%]" style="--r:-7deg; --d:6s; --t:9.5px" aria-hidden="true">
-        <img src="assets/img/foto-carne.png" alt="">
-        <div>
-          <p class="carne__titulo">Certified Doomscroller Finalboss</p>
-          <p>Since: 2005</p><p>Belongs to: YOU</p><p>Member of the brainrot club</p>
-          <div class="carne__barras"></div>
-        </div>
-      </div>
-      <span class="deco left-[34%] top-[13%] hidden md:block" style="--r:8deg" aria-hidden="true">😅</span>
-      <span class="deco right-[22%] top-[20%] w-[92px] hidden md:block latido" style="--r:-15deg" aria-hidden="true"><img src="assets/img/like.png" alt=""></span>
-      <span class="deco right-[12%] top-[34%] hidden md:block" style="--t:5rem; --d:4s" aria-hidden="true">💦</span>
-      <span class="deco left-[20%] top-[66%] hidden md:block" style="--r:-14deg; --d:6s" aria-hidden="true">📱</span>
-      <span class="deco right-[30%] top-[12%] hidden lg:block" style="--r:6deg; --d:4.5s" aria-hidden="true">🤑</span>
-      <span class="deco left-[9%] top-[62%] hidden md:block" style="--r:-10deg" aria-hidden="true">🤩</span>
-      <span class="deco right-[3%] top-[52%] w-[230px] hidden lg:block" style="--d:7s" aria-hidden="true"><img src="assets/img/gatos.png" alt=""></span>
-      <span class="deco left-[4%] top-[16%] md:hidden" style="--t:3rem; --r:-10deg" aria-hidden="true">🤩</span>
-      <span class="deco right-[6%] top-[20%] md:hidden" style="--t:3rem; --r:10deg" aria-hidden="true">😅</span>
-    </section>
-
-    <!-- 01 · CONTEXTO -->
-    <section id="contexto" class="relative min-h-svh overflow-hidden px-5 py-28 md:px-[8vw]" data-seccion="contexto">
-      <div class="contexto-pin mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-2">
-        <div class="relative">
-          <h2 class="titular max-w-xl">Scroll <span class="text-tinta">(verbo)</span>: mover el dedo y dejar que el mundo pase.</h2>
-          <p class="cuerpo lectura mt-8 max-w-xl">En España pasamos <strong>5 h 40 min al día</strong> conectados<sup><a href="#f1">[1]</a></sup>. En TikTok, <strong>1 h 20 min</strong><sup><a href="#f2">[2]</a></sup>.</p>
-          <p class="cuerpo lectura mt-5 max-w-xl">En español se propuso «deslizar»<sup><a href="#f3">[3]</a></sup>, pero decimos scrollear. En 2006, Aza Raskin ideó el scroll infinito<sup><a href="#f4">[4]</a></sup> y lo comparó con «cocaína conductual»<sup><a href="#f5">[5]</a></sup>.</p>
-
-          <div class="chat mt-10 flex max-w-md flex-col gap-4" role="group" aria-label="Conversación de ejemplo">
-            <p class="chat__msg self-start"><span class="burbuja">¿sigues despierto?</span></p>
-            <p class="chat__msg self-end text-right"><span class="burbuja burbuja--azul">un vídeo más y lo dejo</span><br><span class="nota">Leído 02:47</span></p>
-            <p class="chat__msg self-start"><span class="burbuja">eso dijiste ayer 💀</span></p>
+      <!-- HERO -->
+      <section
+        id="inicio"
+        tabindex="-1"
+        class="relative outline-none grid min-h-svh place-items-center overflow-hidden px-5 pb-20 pt-32 text-center"
+        data-seccion="inicio"
+      >
+        <div class="relative z-10 max-w-7xl">
+          <p class="mb-4"><span class="burbuja">hello, scroller 👋</span></p>
+          <h1
+            class="hero-titulo text-display font-medium leading-[.95] tracking-[-.02em] md:whitespace-nowrap"
+          >
+            <span class="inline-block">infinite</span>
+            <span class="inline-block">scroll.</span>
+          </h1>
+          <p class="cuerpo mx-auto mt-6 max-w-2xl">
+            Una web que traduce cuánto scrolleas a distancia física. Spoiler: es
+            mucha.
+          </p>
+          <div
+            class="mt-10 flex flex-col items-center gap-6 md:flex-row md:justify-center"
+          >
+            <a href="#contexto" class="glass"
+              >Empieza a scrollear
+              <span class="rebote" aria-hidden="true">↓</span></a
+            >
           </div>
         </div>
 
-        <div class="relative mx-auto grid w-full max-w-lg gap-6 sm:grid-cols-2 lg:block lg:h-[620px]">
-          <article class="ventana ventana-a lg:absolute lg:left-0 lg:top-0 lg:w-[300px] lg:-rotate-3">
-            <div class="ventana__barra"></div>
-            <div class="ventana__cuerpo">
-              <p class="text-center text-[8rem] leading-none" aria-hidden="true">🔋</p>
-              <p class="ventana__dato mt-4">12 %</p>
-              <p class="ventana__texto mt-2 max-w-[170px]">Y aun así: «un vídeo más».</p>
-            </div>
-          </article>
-          <article class="ventana ventana-b lg:absolute lg:right-0 lg:top-28 lg:w-[310px] lg:rotate-3">
-            <div class="ventana__barra"></div>
-            <div class="ventana__cuerpo">
-              <img src="assets/img/gatos.png" alt="Tres gatitos bailando de pie" class="mx-auto w-[230px]">
-              <p class="ventana__dato mt-4">02:47</p>
-              <p class="ventana__texto mt-2">Martes de madrugada. Pero mira estos gatos.</p>
-            </div>
-          </article>
-          <span class="deco -right-4 -top-6 w-[84px] hidden lg:block latido" style="--r:12deg" aria-hidden="true"><img src="assets/img/like.png" alt=""></span>
-          <span class="deco left-[30%] bottom-0 hidden lg:block" style="--r:-10deg" aria-hidden="true">😭</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- 02 · ¿QUIÉNES SOMOS? -->
-    <section id="quienes" class="relative overflow-hidden bg-blanco px-5 py-28 text-center md:px-[8vw]" data-seccion="contexto">
-      <h2 class="titular mx-auto max-w-4xl">
-        Cuatro estudiantes,<br>cuatro
-        <span class="seleccion">
-          <span class="seleccion__fondo" aria-hidden="true"></span>
-          <span class="seleccion__tirador -left-2 -top-3" aria-hidden="true"></span>
-          pulgares cansados.
-          <span class="seleccion__tirador -bottom-3 -right-2" aria-hidden="true"></span>
-          <img src="assets/img/copy-paste.png" alt="" class="copiar-pegar absolute -top-20 right-0 w-[160px] md:w-[190px]">
-        </span>
-      </h2>
-      <p class="cuerpo lectura mx-auto mt-10 max-w-3xl">Somos cuatro estudiantes que scrolleamos demasiado. <strong>Infinite Scroll</strong> informa con datos reales y sin sermones.</p>
-
-      <ul class="carpetas mx-auto mt-14 grid max-w-3xl grid-cols-2 gap-8 md:grid-cols-4" aria-label="El equipo">
-        <li class="carpeta"><img src="assets/img/carpeta.png" alt="" width="120" height="120"><span>Hugo/</span></li>
-        <li class="carpeta"><img src="assets/img/carpeta.png" alt="" width="120" height="120"><span>Ari/</span></li>
-        <li class="carpeta"><img src="assets/img/carpeta.png" alt="" width="120" height="120"><span>Nora/</span></li>
-        <li class="carpeta"><img src="assets/img/carpeta.png" alt="" width="120" height="120"><span>Álvaro/</span></li>
-      </ul>
-
-      <div class="mt-14 flex flex-col items-center gap-6 md:flex-row md:justify-center">
-      </div>
-
-      <span class="deco left-[8%] top-[12%] hidden md:block" style="--r:10deg" aria-hidden="true">🫠</span>
-      <span class="deco right-[8%] top-[18%] hidden md:block" style="--r:8deg; --t:7rem" aria-hidden="true">🤳</span>
-      <span class="deco left-[5%] bottom-[30%] hidden lg:block" style="--r:-10deg" aria-hidden="true">🤡</span>
-    </section>
-
-    <!-- 03 · ¿CÓMO USAR? -->
-    <section id="como-usar" class="relative overflow-hidden px-5 py-28 md:px-[8vw]" data-seccion="contexto">
-      <div class="mx-auto max-w-7xl">
-        <h2 class="titular max-w-4xl">How it works: tú haces scroll, nosotros hacemos las cuentas.</h2>
-        <p class="cuerpo mt-6 max-w-3xl">Unas preguntas rápidas y convertimos tu scroll en la distancia real que ha recorrido tu dedo.</p>
-
-        <ol class="pasos mt-14 grid gap-8 md:grid-cols-3">
-          <li class="ventana paso md:-rotate-2">
-            <div class="ventana__barra"></div>
-            <div class="ventana__cuerpo">
-              <p class="text-display font-medium leading-none tracking-[-.02em] text-azul-scroll">01</p>
-              <p class="ventana__texto mt-4 !text-negro">Responde. Unas preguntas rápidas sobre tu móvil, tus apps y tu tiempo.</p>
-            </div>
-          </li>
-          <li class="ventana paso md:rotate-1 md:translate-y-6">
-            <div class="ventana__barra"></div>
-            <div class="ventana__cuerpo">
-              <p class="text-display font-medium leading-none tracking-[-.02em] text-azul-scroll">02</p>
-              <p class="ventana__texto mt-4 !text-negro">Espera mientras calculamos. Contenidos × centímetros de pantalla.</p>
-            </div>
-          </li>
-          <li class="ventana paso md:-rotate-1">
-            <div class="ventana__barra"></div>
-            <div class="ventana__cuerpo">
-              <p class="text-display font-medium leading-none tracking-[-.02em] text-azul-scroll">03</p>
-              <p class="ventana__texto mt-4 !text-negro">Descubre tus kilómetros. Asúmelo. Compártelo (o no).</p>
-            </div>
-          </li>
-        </ol>
-
-      </div>
-      <span class="deco right-[6%] top-[14%] hidden md:block" style="--r:-8deg; --t:7rem" aria-hidden="true">🧮</span>
-      <span class="deco right-[4%] bottom-[8%] hidden lg:block" style="--r:8deg" aria-hidden="true">😂</span>
-    </section>
-
-    <!-- 04 · DATOS DE REFERENCIA (scroll horizontal) -->
-    <section id="datos" class="relative overflow-hidden py-28" data-seccion="datos">
-      <div class="px-5 md:px-[8vw]">
-        <h2 class="titular max-w-4xl">¿Cuánto scrollea una persona normal? Spoiler: bastante.</h2>
-        <p class="cuerpo mt-6 max-w-3xl">Unas referencias antes de calcular lo tuyo.</p>
-      </div>
-
-      <div class="datos-ventana mt-12 overflow-hidden">
-        <ul class="datos-pista flex flex-col gap-8 px-5 md:w-max md:flex-row md:px-[8vw]">
-          <li class="ventana dato md:w-[560px]">
-            <div class="ventana__barra">dato_01.txt</div>
-            <div class="ventana__cuerpo relative min-h-[300px]">
-              <span class="absolute right-6 top-4 text-[7rem]" aria-hidden="true">🗽</span>
-              <p class="ventana__dato mt-36 text-azul-scroll">90 m / día</p>
-              <p class="ventana__texto mt-3 !text-negro">Lo que scrolleaba al día un usuario de Facebook en 2018<sup><a href="#f6">[6]</a></sup>. Como la Estatua de la Libertad.</p>
-            </div>
-          </li>
-          <li class="ventana dato md:w-[560px]">
-            <div class="ventana__barra">dato_02.txt</div>
-            <div class="ventana__cuerpo relative min-h-[300px]">
-              <span class="absolute right-6 top-4 text-[7rem]" aria-hidden="true">👍</span>
-              <p class="ventana__dato mt-36 text-azul-scroll">5,6 cm / s</p>
-              <p class="ventana__texto mt-3 !text-negro">Velocidad media de un pulgar scrolleando (4 a 8 cm/s)<sup><a href="#f7">[7]</a></sup>.</p>
-            </div>
-          </li>
-          <li class="ventana dato md:w-[560px]">
-            <div class="ventana__barra">dato_03.txt</div>
-            <div class="ventana__cuerpo relative min-h-[300px]">
-              <span class="absolute right-6 top-4 text-[7rem]" aria-hidden="true">🏃</span>
-              <p class="ventana__dato mt-36 text-azul-scroll">≈ 138 km / año</p>
-              <p class="ventana__texto mt-3 !text-negro">Unos 380 m al día con 13 horas de scroll semanales<sup><a href="#f7">[7]</a></sup>.</p>
-            </div>
-          </li>
-          <li class="ventana dato md:w-[560px]">
-            <div class="ventana__barra">dato_04.txt</div>
-            <div class="ventana__cuerpo relative min-h-[300px]">
-              <span class="absolute right-6 top-4 text-[7rem]" aria-hidden="true">⏳</span>
-              <p class="ventana__dato mt-36 text-azul-scroll">+90 min / día</p>
-              <p class="ventana__texto mt-3 !text-negro">Tiempo medio diario en redes por usuario de móvil en 2025<sup><a href="#f8">[8]</a></sup>.</p>
-            </div>
-          </li>
-          <li class="ventana dato md:w-[560px]">
-            <div class="ventana__barra">dato_05.txt</div>
-            <div class="ventana__cuerpo relative min-h-[300px]">
-              <span class="absolute right-6 top-4 text-[7rem]" aria-hidden="true">🧠</span>
-              <p class="ventana__dato mt-36 text-azul-scroll">+230 %</p>
-              <p class="ventana__texto mt-3 !text-negro">Lo que creció «brain rot» entre 2023 y 2024, palabra del año de Oxford<sup><a href="#f9">[9]</a></sup>.</p>
-            </div>
-          </li>
-        </ul>
-      </div>
-
-      <div class="mx-auto mt-10 hidden h-1 w-60 overflow-hidden rounded bg-gris-niebla md:block" aria-hidden="true">
-        <div class="datos-progreso h-full w-full origin-left scale-x-0 bg-azul-scroll"></div>
-      </div>
-
-      <p class="datos-cta mt-12 px-5 text-center"><a href="#cuestionario" class="glass">¿Y tú? Estás a un scroll de averiguarlo <span class="rebote" aria-hidden="true">↓</span></a></p>
-    </section>
-
-    <!-- =====================================================
-         NUDO
-         ===================================================== -->
-
-    <!-- 05 · CUESTIONARIO -->
-    <section id="cuestionario" class="noche relative grid grid-cols-[minmax(0,1fr)] min-h-svh place-items-center overflow-hidden px-5 py-28" data-seccion="cuestionario">
-      <form id="calculadora" class="relative z-10 w-full max-w-3xl" novalidate>
-        <p class="sr-only" aria-live="polite"><span id="cuestionario-contador">pregunta 1 de 7</span></p>
-
-        <!-- P1 -->
-        <fieldset class="pregunta" data-pregunta="movil" data-tipo="unica">
-          <legend class="mb-8"><span class="burbuja burbuja--azul burbuja--recibida !text-titulo !px-8 !py-4">¿Con qué móvil scrolleas?</span></legend>
-          <div class="opciones">
-            <button type="button" class="glass glass--opcion" data-valor="13" aria-pressed="false">📱 Compacto (hasta 6,1"): iPhone SE, 13 mini, 16e</button>
-            <button type="button" class="glass glass--opcion" data-valor="14.3" aria-pressed="false">📱 Estándar (6,1"–6,4"): iPhone 15/16/17, Galaxy S24/S25, Pixel 9</button>
-            <button type="button" class="glass glass--opcion" data-valor="15.5" aria-pressed="false">📱 Grande (6,5"–6,9"): Plus/Pro Max, Galaxy A55/A56/Ultra, Redmi Note</button>
-            <button type="button" class="glass glass--opcion" data-valor="14.5" aria-pressed="false">🤷 Ni idea, el de siempre</button>
-          </div>
-        </fieldset>
-
-        <!-- P2 -->
-        <fieldset class="pregunta" data-pregunta="apps" data-tipo="multiple" hidden>
-          <legend class="mb-8"><span class="burbuja burbuja--azul burbuja--recibida !text-titulo !px-8 !py-4">¿En qué apps scrolleas más?</span></legend>
-          <p class="nota mb-5">Marca todas las que uses a diario.</p>
-          <div class="opciones">
-            <button type="button" class="glass glass--opcion" data-valor="1" data-app="TikTok" aria-pressed="false">TikTok</button>
-            <button type="button" class="glass glass--opcion" data-valor="0.8" data-app="Instagram" aria-pressed="false">Instagram (Reels y feed)</button>
-            <button type="button" class="glass glass--opcion" data-valor="1" data-app="YouTube Shorts" aria-pressed="false">YouTube Shorts</button>
-            <button type="button" class="glass glass--opcion" data-valor="0.6" data-app="X / Threads / Facebook" aria-pressed="false">X (Twitter), Threads o Facebook</button>
-            <button type="button" class="glass glass--opcion" data-valor="0.6" data-app="Pinterest / Reddit" aria-pressed="false">Pinterest, Reddit u otras</button>
-          </div>
-          <button type="button" class="glass mt-8" data-siguiente disabled>Siguiente →</button>
-        </fieldset>
-
-        <!-- P3 -->
-        <fieldset class="pregunta" data-pregunta="horas" data-tipo="unica" hidden>
-          <legend class="mb-8"><span class="burbuja burbuja--azul burbuja--recibida !text-titulo !px-8 !py-4">¿Cuánto tiempo pasas al día en esas apps?</span></legend>
-          <p class="nota mb-5">Míralo en Tiempo de uso (iPhone) o Bienestar digital (Android).</p>
-          <div class="opciones">
-            <button type="button" class="glass glass--opcion" data-valor="0.25" aria-pressed="false">😇 Menos de 30 min</button>
-            <button type="button" class="glass glass--opcion" data-valor="0.75" aria-pressed="false">🙂 Entre 30 min y 1 h</button>
-            <button type="button" class="glass glass--opcion" data-valor="1.5" aria-pressed="false">😅 Entre 1 y 2 h</button>
-            <button type="button" class="glass glass--opcion" data-valor="3" aria-pressed="false">🫠 Entre 2 y 4 h</button>
-            <button type="button" class="glass glass--opcion" data-valor="5" aria-pressed="false">😵‍💫 Entre 4 y 6 h</button>
-            <button type="button" class="glass glass--opcion" data-valor="7" aria-pressed="false">💀 Más de 6 h (no te juzgamos)</button>
-          </div>
-        </fieldset>
-
-        <!-- P4 -->
-        <fieldset class="pregunta" data-pregunta="segundos" data-tipo="unica" hidden>
-          <legend class="mb-8"><span class="burbuja burbuja--azul burbuja--recibida !text-titulo !px-8 !py-4">¿Cuánto sueles quedarte en el mismo vídeo o post?</span></legend>
-          <div class="opciones">
-            <button type="button" class="glass glass--opcion" data-valor="2" aria-pressed="false">⚡ Lo paso casi sin mirarlo (1–2 s)</button>
-            <button type="button" class="glass glass--opcion" data-valor="5" aria-pressed="false">👀 Le doy una oportunidad (unos 5 s)</button>
-            <button type="button" class="glass glass--opcion" data-valor="12" aria-pressed="false">🍿 Me quedo un rato (10–15 s)</button>
-            <button type="button" class="glass glass--opcion" data-valor="30" aria-pressed="false">🎬 Lo veo entero (30 s o más)</button>
-          </div>
-        </fieldset>
-
-        <!-- P5 -->
-        <fieldset class="pregunta" data-pregunta="anos" data-tipo="unica" hidden>
-          <legend class="mb-8"><span class="burbuja burbuja--azul burbuja--recibida !text-titulo !px-8 !py-4">¿Desde cuándo scrolleas?</span></legend>
-          <p class="nota mb-5">Cuenta desde tu primer móvil con redes sociales.</p>
-          <div class="opciones">
-            <button type="button" class="glass glass--opcion" data-valor="0.5" aria-pressed="false">Menos de 1 año</button>
-            <button type="button" class="glass glass--opcion" data-valor="2" aria-pressed="false">Entre 1 y 3 años</button>
-            <button type="button" class="glass glass--opcion" data-valor="4" aria-pressed="false">Entre 3 y 5 años</button>
-            <button type="button" class="glass glass--opcion" data-valor="7.5" aria-pressed="false">Entre 5 y 10 años</button>
-            <button type="button" class="glass glass--opcion" data-valor="12" aria-pressed="false">Más de 10 años (boomer del scroll)</button>
-          </div>
-        </fieldset>
-
-        <!-- P6 (propuesta) -->
-        <fieldset class="pregunta" data-pregunta="semana" data-tipo="unica" hidden>
-          <legend class="mb-8"><span class="burbuja burbuja--azul burbuja--recibida !text-titulo !px-8 !py-4">¿Cuántos días a la semana scrolleas?</span></legend>
-          <div class="opciones">
-            <button type="button" class="glass glass--opcion" data-valor="1" aria-pressed="false">☕ Todos los días, como el café</button>
-            <button type="button" class="glass glass--opcion" data-valor="0.79" aria-pressed="false">📅 Casi todos (5–6 días)</button>
-            <button type="button" class="glass glass--opcion" data-valor="0.5" aria-pressed="false">🌱 Algunos (3–4 días)</button>
-          </div>
-        </fieldset>
-
-        <!-- P7 (propuesta) -->
-        <fieldset class="pregunta" data-pregunta="antes" data-tipo="unica" hidden>
-          <legend class="mb-8"><span class="burbuja burbuja--azul burbuja--recibida !text-titulo !px-8 !py-4">Comparado con cuando empezaste, ¿ahora scrolleas…</span></legend>
-          <div class="opciones">
-            <button type="button" class="glass glass--opcion" data-valor="0.6" aria-pressed="false">📈 Mucho más que antes</button>
-            <button type="button" class="glass glass--opcion" data-valor="1" aria-pressed="false">➡️ Más o menos igual</button>
-            <button type="button" class="glass glass--opcion" data-valor="1.3" aria-pressed="false">📉 Menos que antes (enhorabuena)</button>
-          </div>
-        </fieldset>
-
-        <div class="mt-10 flex items-center justify-between gap-4">
-          <button type="button" id="cuestionario-atras" class="menu__link nota shrink-0 whitespace-nowrap" hidden>← atrás</button>
-          <div class="flex min-w-0 flex-1 justify-center gap-2 md:gap-3" aria-hidden="true" id="cuestionario-progreso"></div>
-        </div>
-
-      </form>
-
-      <span class="deco right-[8%] top-[14%] hidden md:block" style="--t:6.5rem" aria-hidden="true">👀</span>
-    </section>
-
-    <!-- 06 · PANTALLA DE CARGA -->
-    <section id="carga" class="noche relative grid min-h-svh place-items-center overflow-hidden px-5 py-28 text-center" data-seccion="cuestionario" hidden aria-labelledby="carga-titulo">
-      <div class="relative z-10 flex flex-col items-center">
-        <h2 id="carga-titulo" class="titular">Estamos calculando tus kilómetros…</h2>
-        <div class="barra-pista mt-8 w-[min(600px,85vw)]" role="progressbar" aria-label="Progreso del cálculo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="carga-barra">
-          <div class="barra-progreso" id="carga-progreso"></div>
-        </div>
-        <p class="nota mt-4" id="carga-mensaje" aria-live="polite">sumando pulgares · restando dignidad</p>
-      </div>
-
-      <div class="alerta-ios absolute bottom-[8%] right-[5%] hidden rotate-[4deg] md:block" aria-hidden="true">
-        <p class="px-6 pt-5 text-cuerpo font-medium">Límite de tiempo</p>
-        <p class="px-6 pb-4 pt-2 text-cuerpo">Has llegado a tu límite de hoy. Hace cuatro horas.</p>
-        <p class="border-t border-borde py-3 text-azul-scroll">Ignorar, como siempre</p>
-      </div>
-      <span class="deco left-[28%] top-[16%] hidden md:block" style="--r:-14deg" aria-hidden="true">😂</span>
-      <span class="deco right-[28%] top-[14%] hidden md:block" style="--r:10deg" aria-hidden="true">💯</span>
-      <span class="deco left-[22%] top-[38%] hidden md:block" style="--r:8deg; --t:4.5rem" aria-hidden="true">🤑</span>
-      <span class="deco right-[25%] top-[36%] hidden md:block" style="--t:4.5rem" aria-hidden="true">💦</span>
-    </section>
-
-    <!-- =====================================================
-         DESENLACE
-         ===================================================== -->
-
-    <!-- R1 · TU RESULTADO -->
-    <section id="resultado" class="noche relative overflow-hidden px-5 py-28 text-center md:px-[8vw]" data-seccion="resultado" hidden aria-live="polite">
-      <p class="km-gigante mt-2"><span id="r-x">0</span>&nbsp;km</p>
-      <p class="cuerpo mx-auto mt-5 max-w-3xl">Es lo que ha recorrido tu pulgar: unos <strong><span id="r-d">0</span> metros al día</strong>, durante <span class="r-n">0</span>.</p>
-
-      <div class="mt-20 flex flex-col items-center gap-20 md:flex-row md:justify-center md:gap-28">
-        <div class="carne carne--grande text-left md:-rotate-3" role="group" aria-label="Tu carné de scroller">
-          <img src="assets/img/foto-carne.png" alt="">
+        <!-- decoración -->
+        <div
+          class="carne deco hidden lg:grid left-[6%] top-[18%]"
+          style="--r: -7deg; --d: 6s; --t: 9.5px"
+          aria-hidden="true"
+        >
+          <img src="assets/img/foto-carne.png" alt="" />
           <div>
-            <p class="carne__titulo" id="r-nivel">Scroller</p>
-            <p>Since: <span id="r-desde">2020</span></p><p>Belongs to: YOU</p><p>Total: <span class="r-x-texto">0</span> km</p>
+            <p class="carne__titulo">Certified Doomscroller Finalboss</p>
+            <p>Since: 2005</p>
+            <p>Belongs to: YOU</p>
+            <p>Member of the brainrot club</p>
             <div class="carne__barras"></div>
           </div>
         </div>
-      </div>
+        <span
+          class="deco left-[34%] top-[13%] hidden md:block"
+          style="--r: 8deg"
+          aria-hidden="true"
+          >😅</span
+        >
+        <span
+          class="deco right-[22%] top-[20%] w-[92px] hidden md:block latido"
+          style="--r: -15deg"
+          aria-hidden="true"
+          ><img src="assets/img/like.png" alt=""
+        /></span>
+        <span
+          class="deco right-[12%] top-[34%] hidden md:block"
+          style="--t: 5rem; --d: 4s"
+          aria-hidden="true"
+          >💦</span
+        >
+        <span
+          class="deco left-[20%] top-[66%] hidden md:block"
+          style="--r: -14deg; --d: 6s"
+          aria-hidden="true"
+          >📱</span
+        >
+        <span
+          class="deco right-[30%] top-[12%] hidden lg:block"
+          style="--r: 6deg; --d: 4.5s"
+          aria-hidden="true"
+          >🤑</span
+        >
+        <span
+          class="deco left-[9%] top-[62%] hidden md:block"
+          style="--r: -10deg"
+          aria-hidden="true"
+          >🤩</span
+        >
+        <span
+          class="deco right-[3%] top-[52%] w-[230px] hidden lg:block"
+          style="--d: 7s"
+          aria-hidden="true"
+          ><img src="assets/img/gatos.png" alt=""
+        /></span>
+        <span
+          class="deco left-[4%] top-[16%] md:hidden"
+          style="--t: 3rem; --r: -10deg"
+          aria-hidden="true"
+          >🤩</span
+        >
+        <span
+          class="deco right-[6%] top-[20%] md:hidden"
+          style="--t: 3rem; --r: 10deg"
+          aria-hidden="true"
+          >😅</span
+        >
+      </section>
 
-      <span class="deco left-[6%] top-[10%] hidden md:block" style="--r:-8deg; --t:7rem" aria-hidden="true">💯</span>
-      <span class="deco right-[7%] top-[8%] hidden md:block" style="--r:10deg; --t:6rem" aria-hidden="true">😂</span>
-      <span class="deco right-[10%] top-[34%] w-[110px] hidden lg:block latido deco--like" aria-hidden="true"><img src="assets/img/like.png" alt=""></span>
-    </section>
+      <!-- 01 · CONTEXTO -->
+      <section
+        id="contexto"
+        class="relative min-h-svh overflow-hidden px-5 py-28 md:px-[8vw]"
+        data-seccion="contexto"
+      >
+        <div
+          class="contexto-pin mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-2"
+        >
+          <div class="relative">
+            <h2 class="titular max-w-xl">
+              Scroll <span class="text-tinta">(verbo)</span>: mover el dedo y
+              dejar que el mundo pase.
+            </h2>
+            <p class="cuerpo lectura mt-8 max-w-xl">
+              En España pasamos
+              <strong>5 h 40 min al día</strong> conectados<sup
+                ><a href="#f1">[1]</a></sup
+              >. En TikTok, <strong>1 h 20 min</strong
+              ><sup><a href="#f2">[2]</a></sup
+              >.
+            </p>
+            <p class="cuerpo lectura mt-5 max-w-xl">
+              En español se propuso «deslizar»<sup><a href="#f3">[3]</a></sup
+              >, pero decimos scrollear. En 2006, Aza Raskin ideó el scroll
+              infinito<sup><a href="#f4">[4]</a></sup> y lo comparó con «cocaína
+              conductual»<sup><a href="#f5">[5]</a></sup
+              >.
+            </p>
 
-    <section id="mapa" class="noche relative overflow-hidden px-5 py-28 md:px-[8vw]" data-seccion="resultado" hidden>
-      <div class="mx-auto max-w-6xl">
-        <h2 class="titular max-w-4xl">Con <span class="r-x-texto">0</span> km podrías haber ido <span id="r-destino">…</span>. Sin levantar el dedo.</h2>
-        <p class="cuerpo mt-6 max-w-3xl" id="r-siguiente"></p>
-        <p class="cuerpo mt-4 max-w-3xl">A este ritmo (<span id="r-k">0</span> km al año), llegarías a la Luna en el año <strong id="r-luna">…</strong>. Son 384.400 km<sup><a href="#f12">[12]</a></sup>.</p>
-
-        <!-- Globo 3D: el trazo desde Madrid depende del resultado (se pinta en main.js) -->
-        <figure class="mt-12">
-          <model-viewer id="globo" src="models/globo.glb" alt="Globo terráqueo azul con un trazo que sale de Madrid y llega hasta donde ha llegado tu pulgar"
-            camera-controls disable-zoom disable-pan interaction-prompt="none" shadow-intensity="0" field-of-view="30deg"
-            camera-target="0m 0m 0m" camera-orbit="0deg 75deg 5.4m" min-camera-orbit="auto 25deg 4.6m" max-camera-orbit="auto 155deg 6m"
-            class="block h-[clamp(380px,85vw,680px)] w-full cursor-grab bg-transparent active:cursor-grabbing" style="--poster-color: transparent; touch-action: pan-y;">
-            <p slot="progress-bar" class="nota absolute inset-x-0 top-1/2 text-center" id="globo-carga">cargando el globo… <span id="globo-porcentaje">0 %</span></p>
-          </model-viewer>
-          <figcaption class="nota mt-2 text-center" id="globo-pie">Arrástralo para girarlo.</figcaption>
-        </figure>
-
-        <ol class="escalera mt-12 grid gap-2" id="escalera" aria-label="Escalera de distancias desde Madrid"></ol>
-
-        <div class="mt-14 flex flex-col gap-4 sm:flex-row">
-          <button type="button" class="glass" id="compartir">Compartir mi resultado ↗</button>
-        </div>
-      </div>
-      <span class="deco right-[6%] top-[8%] hidden md:block" style="--r:-10deg; --t:7rem" aria-hidden="true">🌚</span>
-    </section>
-
-    <!-- R2 · TÚ VS. EL MUNDO -->
-    <section id="mundo" class="noche relative overflow-hidden px-5 py-28 md:px-[8vw]" data-seccion="resultado" hidden>
-      <div class="mx-auto max-w-6xl">
-        <h2 class="titular max-w-4xl" id="r-mundo-titular"></h2>
-        <p class="cuerpo mt-6 max-w-3xl">La media mundial<sup><a href="#f8">[8]</a></sup> habría scrolleado <strong><span id="r-m">0</span> km</strong> en tus <span class="r-n">0</span>. Tú llevas <strong><span class="r-x-texto">0</span> km</strong>.</p>
-
-        <div class="barras mt-14 grid gap-6">
-          <div>
-            <p class="mb-2 flex justify-between font-medium"><span>Tú</span><span><span class="r-x-texto">0</span> km</span></p>
-            <div class="barra-comparacion" id="barra-tu"></div>
-          </div>
-          <div>
-            <p class="mb-2 flex justify-between font-medium"><span>Media mundial</span><span><span id="r-m2">0</span> km</span></p>
-            <div class="barra-comparacion barra-comparacion--media" id="barra-media"></div>
-          </div>
-        </div>
-      </div>
-      <span class="deco right-[6%] top-[12%] hidden md:block" style="--r:8deg" aria-hidden="true">🌍</span>
-    </section>
-
-    <!-- R3 · TU PULGAR VS. TUS PIERNAS -->
-    <section id="piernas" class="noche relative overflow-hidden px-5 py-28 md:px-[8vw]" data-seccion="resultado" hidden>
-      <div class="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.2fr_1fr]">
-        <div>
-          <h2 class="titular">En estos <span class="r-n">0</span> has andado unos <span id="r-a">0</span> km. Tu pulgar, <span class="r-x-texto">0</span>.</h2>
-          <p class="cuerpo mt-6">Una persona da 4.961 pasos al día<sup><a href="#f10">[10]</a></sup>, unos 3,8 km<sup><a href="#f11">[11]</a></sup>. Por cada 100 km de tus piernas, tu pulgar ha hecho <strong><span id="r-q">0</span></strong>.</p>
-          <p class="cuerpo mt-8 font-medium" id="r-piernas-cierre"></p>
-        </div>
-        <div class="ventana">
-          <div class="ventana__barra"></div>
-          <div class="ventana__cuerpo grid gap-6">
-            <div>
-              <p class="mb-2 flex items-center justify-between"><span class="text-4xl" aria-hidden="true">🦵</span><span class="nota">piernas · 100 km</span></p>
-              <div class="barra-comparacion barra-comparacion--media !h-8"></div>
+            <div
+              class="chat mt-10 flex max-w-md flex-col gap-4"
+              role="group"
+              aria-label="Conversación de ejemplo"
+            >
+              <p class="chat__msg self-start">
+                <span class="burbuja">¿sigues despierto?</span>
+              </p>
+              <p class="chat__msg self-end text-right">
+                <span class="burbuja burbuja--azul">un vídeo más y lo dejo</span
+                ><br /><span class="nota">Leído 02:47</span>
+              </p>
+              <p class="chat__msg self-start">
+                <span class="burbuja">eso dijiste ayer 💀</span>
+              </p>
             </div>
-            <div>
-              <p class="mb-2 flex items-center justify-between"><span class="text-4xl" aria-hidden="true">👍</span><span class="nota">pulgar · <span class="r-q2">0</span> km</span></p>
-              <div class="barra-comparacion !h-8" id="barra-pulgar"></div>
-            </div>
+          </div>
+
+          <div
+            class="relative mx-auto grid w-full max-w-lg gap-6 sm:grid-cols-2 lg:block lg:h-[620px]"
+          >
+            <article
+              class="ventana ventana-a lg:absolute lg:left-0 lg:top-0 lg:w-[300px] lg:-rotate-3"
+            >
+              <div class="ventana__barra"></div>
+              <div class="ventana__cuerpo">
+                <p
+                  class="text-center text-[8rem] leading-none"
+                  aria-hidden="true"
+                >
+                  🔋
+                </p>
+                <p class="ventana__dato mt-4">12 %</p>
+                <p class="ventana__texto mt-2 max-w-[170px]">
+                  Y aun así: «un vídeo más».
+                </p>
+              </div>
+            </article>
+            <article
+              class="ventana ventana-b lg:absolute lg:right-0 lg:top-28 lg:w-[310px] lg:rotate-3"
+            >
+              <div class="ventana__barra"></div>
+              <div class="ventana__cuerpo">
+                <img
+                  src="assets/img/gatos.png"
+                  alt="Tres gatitos bailando de pie"
+                  class="mx-auto w-[230px]"
+                />
+                <p class="ventana__dato mt-4">02:47</p>
+                <p class="ventana__texto mt-2">
+                  Martes de madrugada. Pero mira estos gatos.
+                </p>
+              </div>
+            </article>
+            <span
+              class="deco -right-4 -top-6 w-[84px] hidden lg:block latido"
+              style="--r: 12deg"
+              aria-hidden="true"
+              ><img src="assets/img/like.png" alt=""
+            /></span>
+            <span
+              class="deco left-[30%] bottom-0 hidden lg:block"
+              style="--r: -10deg"
+              aria-hidden="true"
+              >😭</span
+            >
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- R4 · TU PULGAR EN EL MAPA -->
+      <!-- 02 · ¿QUIÉNES SOMOS? -->
+      <section
+        id="quienes"
+        class="relative overflow-hidden bg-blanco px-5 py-28 text-center md:px-[8vw]"
+        data-seccion="contexto"
+      >
+        <h2 class="titular mx-auto max-w-4xl">
+          Cuatro estudiantes,<br />cuatro
+          <span class="seleccion">
+            <span class="seleccion__fondo" aria-hidden="true"></span>
+            <span
+              class="seleccion__tirador -left-2 -top-3"
+              aria-hidden="true"
+            ></span>
+            pulgares cansados.
+            <span
+              class="seleccion__tirador -bottom-3 -right-2"
+              aria-hidden="true"
+            ></span>
+            <img
+              src="assets/img/copy-paste.png"
+              alt=""
+              class="copiar-pegar absolute -top-20 right-0 w-[160px] md:w-[190px]"
+            />
+          </span>
+        </h2>
+        <p class="cuerpo lectura mx-auto mt-10 max-w-3xl">
+          Somos cuatro estudiantes que scrolleamos demasiado.
+          <strong>Infinite Scroll</strong> informa con datos reales y sin
+          sermones.
+        </p>
 
-    <!-- CRÉDITOS -->
-    <section id="creditos" class="noche relative overflow-hidden px-5 py-28 md:px-[8vw]" data-seccion="creditos">
-      <div class="mx-auto max-w-6xl">
-        <h2 class="text-center text-display font-medium leading-none tracking-[-.02em]">créditos.</h2>
-        <p class="cuerpo mx-auto mt-8 max-w-2xl text-center">Hecho por Hugo, Ari, Nora y Álvaro.</p>
+        <ul
+          class="carpetas mx-auto mt-14 grid max-w-3xl grid-cols-2 gap-8 md:grid-cols-4"
+          aria-label="El equipo"
+        >
+          <li class="carpeta">
+            <img
+              src="assets/img/carpeta.png"
+              alt=""
+              width="120"
+              height="120"
+            /><span>Hugo/</span>
+          </li>
+          <li class="carpeta">
+            <img
+              src="assets/img/carpeta.png"
+              alt=""
+              width="120"
+              height="120"
+            /><span>Ari/</span>
+          </li>
+          <li class="carpeta">
+            <img
+              src="assets/img/carpeta.png"
+              alt=""
+              width="120"
+              height="120"
+            /><span>Nora/</span>
+          </li>
+          <li class="carpeta">
+            <img
+              src="assets/img/carpeta.png"
+              alt=""
+              width="120"
+              height="120"
+            /><span>Álvaro/</span>
+          </li>
+        </ul>
 
-        <div class="mx-auto mt-16 max-w-3xl">
-          <h3 class="cuerpo mb-4 font-medium">fuentes de los datos</h3>
-          <ol class="fuentes grid gap-2 text-cuerpo leading-snug text-tinta">
-            <li id="f1">[1] We Are Social y Meltwater, <em>Digital 2025</em> (datos de 2024), citado por <a class="underline" href="https://www.telefonica.com/es/sala-comunicacion/blog/tiempo-dedicado-vida-digital/" target="_blank" rel="noopener">Telefónica</a>.</li>
-            <li id="f2">[2] IAB Spain, <em>Estudio de Redes Sociales 2025</em>, resumido en <a class="underline" href="https://marketing4ecommerce.net/estudio-redes-sociales-en-espana-2025/" target="_blank" rel="noopener">marketing4ecommerce</a>.</li>
-            <li id="f3">[3] Fundéu BBVA, encuesta sobre alternativas a «scroll» (2015): <a class="underline" href="https://www.bbva.com/es/dirias-espanol-correcto-scroll/" target="_blank" rel="noopener">bbva.com</a>.</li>
-            <li id="f4">[4] Xataka Móvil, sobre Aza Raskin y el scroll infinito (Humanized Reader, 2006): <a class="underline" href="https://www.xatakamovil.com/movil-y-sociedad/aza-raskin-pionero-scroll-infinito-como-coger-cocaina-conductual-espolvorearla-toda-interfaz" target="_blank" rel="noopener">xatakamovil.com</a>.</li>
-            <li id="f5">[5] Business Insider, a partir de la entrevista de BBC Panorama (2018).</li>
-            <li id="f6">[6] Ari Kesisoglu (Facebook), foro TopCEO18, recogido por <a class="underline" href="https://www.arabnews.com/node/1283051" target="_blank" rel="noopener">Arab News</a>, 11 abr 2018.</li>
-            <li id="f7">[7] iSelect, <a class="underline" href="https://www.iselect.com.au/health-insurance/insights/australias-scrolling-habits/" target="_blank" rel="noopener"><em>Australia's scrolling habits</em></a> (encuesta a 1.006 personas).</li>
-            <li id="f8">[8] Sensor Tower, <em>State of Mobile 2026</em> (datos de 2025), recogido por <a class="underline" href="https://9to5mac.com/2026/01/21/sensor-towers-state-of-mobile-2026-tiktok-dominates-ai-apps-surge-games-lose-ground/" target="_blank" rel="noopener">9to5Mac</a>, 21 ene 2026.</li>
-            <li id="f9">[9] Oxford University Press, <a class="underline" href="https://corp.oup.com/news/brain-rot-named-oxford-word-of-the-year-2024/" target="_blank" rel="noopener">«Brain rot», Oxford Word of the Year 2024</a>.</li>
-            <li id="f10">[10] Althoff, T. et al. (2017). «Large-scale physical activity data reveal worldwide activity inequality». <em>Nature</em>, 547, 336-339: <a class="underline" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5774986" target="_blank" rel="noopener">PMC5774986</a>.</li>
-            <li id="f11">[11] University of Iowa, «Taking strides FAQs», citado por <a class="underline" href="https://www.healthline.com/health/stride-length" target="_blank" rel="noopener">Healthline</a> (paso medio ≈ 76 cm).</li>
-            <li id="f12">[12] Distancia media Tierra–Luna ≈ 384.400 km (NASA; <a class="underline" href="https://www.space.com/14726-moon-average-distance-earth.html" target="_blank" rel="noopener">Space.com</a>).</li>
-            <li id="f13">[13] Altura oficial del Everest: 8.848,86 m (medición conjunta China–Nepal, 2020).</li>
-            <li id="f14">[14] Circunferencia ecuatorial de la Tierra ≈ 40.075 km (NASA Earth Fact Sheet).</li>
+        <div
+          class="mt-14 flex flex-col items-center gap-6 md:flex-row md:justify-center"
+        ></div>
+
+        <span
+          class="deco left-[8%] top-[12%] hidden md:block"
+          style="--r: 10deg"
+          aria-hidden="true"
+          >🫠</span
+        >
+        <span
+          class="deco right-[8%] top-[18%] hidden md:block"
+          style="--r: 8deg; --t: 7rem"
+          aria-hidden="true"
+          >🤳</span
+        >
+        <span
+          class="deco left-[5%] bottom-[30%] hidden lg:block"
+          style="--r: -10deg"
+          aria-hidden="true"
+          >🤡</span
+        >
+      </section>
+
+      <!-- 03 · ¿CÓMO USAR? -->
+      <section
+        id="como-usar"
+        class="relative overflow-hidden px-5 py-28 md:px-[8vw]"
+        data-seccion="contexto"
+      >
+        <div class="mx-auto max-w-7xl">
+          <h2 class="titular max-w-4xl">
+            How it works: tú haces scroll, nosotros hacemos las cuentas.
+          </h2>
+          <p class="cuerpo mt-6 max-w-3xl">
+            Unas preguntas rápidas y convertimos tu scroll en la distancia real
+            que ha recorrido tu dedo.
+          </p>
+
+          <ol class="pasos mt-14 grid gap-8 md:grid-cols-3">
+            <li class="ventana paso md:-rotate-2">
+              <div class="ventana__barra"></div>
+              <div class="ventana__cuerpo">
+                <p
+                  class="text-display font-medium leading-none tracking-[-.02em] text-azul-scroll"
+                >
+                  01
+                </p>
+                <p class="ventana__texto mt-4 !text-negro">
+                  Responde. Unas preguntas rápidas sobre tu móvil, tus apps y tu
+                  tiempo.
+                </p>
+              </div>
+            </li>
+            <li class="ventana paso md:rotate-1 md:translate-y-6">
+              <div class="ventana__barra"></div>
+              <div class="ventana__cuerpo">
+                <p
+                  class="text-display font-medium leading-none tracking-[-.02em] text-azul-scroll"
+                >
+                  02
+                </p>
+                <p class="ventana__texto mt-4 !text-negro">
+                  Espera mientras calculamos. Contenidos × centímetros de
+                  pantalla.
+                </p>
+              </div>
+            </li>
+            <li class="ventana paso md:-rotate-1">
+              <div class="ventana__barra"></div>
+              <div class="ventana__cuerpo">
+                <p
+                  class="text-display font-medium leading-none tracking-[-.02em] text-azul-scroll"
+                >
+                  03
+                </p>
+                <p class="ventana__texto mt-4 !text-negro">
+                  Descubre tus kilómetros. Asúmelo. Compártelo (o no).
+                </p>
+              </div>
+            </li>
           </ol>
-          <p class="mt-12 text-center"><a href="#inicio" class="glass">volver arriba ↑</a></p>
         </div>
-      </div>
-      <span class="deco left-[8%] top-[6%] hidden md:block" style="--r:-10deg" aria-hidden="true">😭</span>
-      <span class="deco right-[8%] top-[4%] w-[220px] hidden lg:block" aria-hidden="true"><img src="assets/img/gatos.png" alt=""></span>
-    </section>
-  </main>
+        <span
+          class="deco right-[6%] top-[14%] hidden md:block"
+          style="--r: -8deg; --t: 7rem"
+          aria-hidden="true"
+          >🧮</span
+        >
+        <span
+          class="deco right-[4%] bottom-[8%] hidden lg:block"
+          style="--r: 8deg"
+          aria-hidden="true"
+          >😂</span
+        >
+      </section>
 
-  <!-- Librerías JS -->
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
-  <script src="https://unpkg.com/lenis@1.3.4/dist/lenis.min.js"></script>
-  <script src="js/main.js"></script>
-</body>
+      <!-- 04 · DATOS DE REFERENCIA (scroll horizontal) -->
+      <section
+        id="datos"
+        class="relative overflow-hidden py-28"
+        data-seccion="datos"
+      >
+        <div class="px-5 md:px-[8vw]">
+          <h2 class="titular max-w-4xl">
+            ¿Cuánto scrollea una persona normal? Spoiler: bastante.
+          </h2>
+          <p class="cuerpo mt-6 max-w-3xl">
+            Unas referencias antes de calcular lo tuyo.
+          </p>
+        </div>
+
+        <div class="datos-ventana mt-12 overflow-hidden">
+          <ul
+            class="datos-pista flex flex-col gap-8 px-5 md:w-max md:flex-row md:px-[8vw]"
+          >
+            <li class="ventana dato md:w-[560px]">
+              <div class="ventana__barra">dato_01.txt</div>
+              <div class="ventana__cuerpo relative min-h-[300px]">
+                <span
+                  class="absolute right-6 top-4 text-[7rem]"
+                  aria-hidden="true"
+                  >🗽</span
+                >
+                <p class="ventana__dato mt-36 text-azul-scroll">90 m / día</p>
+                <p class="ventana__texto mt-3 !text-negro">
+                  Lo que scrolleaba al día un usuario de Facebook en 2018<sup
+                    ><a href="#f6">[6]</a></sup
+                  >. Como la Estatua de la Libertad.
+                </p>
+              </div>
+            </li>
+            <li class="ventana dato md:w-[560px]">
+              <div class="ventana__barra">dato_02.txt</div>
+              <div class="ventana__cuerpo relative min-h-[300px]">
+                <span
+                  class="absolute right-6 top-4 text-[7rem]"
+                  aria-hidden="true"
+                  >👍</span
+                >
+                <p class="ventana__dato mt-36 text-azul-scroll">5,6 cm / s</p>
+                <p class="ventana__texto mt-3 !text-negro">
+                  Velocidad media de un pulgar scrolleando (4 a 8 cm/s)<sup
+                    ><a href="#f7">[7]</a></sup
+                  >.
+                </p>
+              </div>
+            </li>
+            <li class="ventana dato md:w-[560px]">
+              <div class="ventana__barra">dato_03.txt</div>
+              <div class="ventana__cuerpo relative min-h-[300px]">
+                <span
+                  class="absolute right-6 top-4 text-[7rem]"
+                  aria-hidden="true"
+                  >🏃</span
+                >
+                <p class="ventana__dato mt-36 text-azul-scroll">
+                  ≈ 138 km / año
+                </p>
+                <p class="ventana__texto mt-3 !text-negro">
+                  Unos 380 m al día con 13 horas de scroll semanales<sup
+                    ><a href="#f7">[7]</a></sup
+                  >.
+                </p>
+              </div>
+            </li>
+            <li class="ventana dato md:w-[560px]">
+              <div class="ventana__barra">dato_04.txt</div>
+              <div class="ventana__cuerpo relative min-h-[300px]">
+                <span
+                  class="absolute right-6 top-4 text-[7rem]"
+                  aria-hidden="true"
+                  >⏳</span
+                >
+                <p class="ventana__dato mt-36 text-azul-scroll">
+                  +90 min / día
+                </p>
+                <p class="ventana__texto mt-3 !text-negro">
+                  Tiempo medio diario en redes por usuario de móvil en 2025<sup
+                    ><a href="#f8">[8]</a></sup
+                  >.
+                </p>
+              </div>
+            </li>
+            <li class="ventana dato md:w-[560px]">
+              <div class="ventana__barra">dato_05.txt</div>
+              <div class="ventana__cuerpo relative min-h-[300px]">
+                <span
+                  class="absolute right-6 top-4 text-[7rem]"
+                  aria-hidden="true"
+                  >🧠</span
+                >
+                <p class="ventana__dato mt-36 text-azul-scroll">+230 %</p>
+                <p class="ventana__texto mt-3 !text-negro">
+                  Lo que creció «brain rot» entre 2023 y 2024, palabra del año
+                  de Oxford<sup><a href="#f9">[9]</a></sup
+                  >.
+                </p>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div
+          class="mx-auto mt-10 hidden h-1 w-60 overflow-hidden rounded bg-gris-niebla md:block"
+          aria-hidden="true"
+        >
+          <div
+            class="datos-progreso h-full w-full origin-left scale-x-0 bg-azul-scroll"
+          ></div>
+        </div>
+
+        <p class="datos-cta mt-12 px-5 text-center">
+          <a href="#cuestionario" class="glass"
+            >¿Y tú? Estás a un scroll de averiguarlo
+            <span class="rebote" aria-hidden="true">↓</span></a
+          >
+        </p>
+      </section>
+
+      <!-- =====================================================
+         NUDO
+         ===================================================== -->
+
+      <!-- 05 · CUESTIONARIO -->
+      <section
+        id="cuestionario"
+        class="noche relative grid grid-cols-[minmax(0,1fr)] min-h-svh place-items-center overflow-hidden px-5 py-28"
+        data-seccion="cuestionario"
+      >
+        <form
+          id="calculadora"
+          class="relative z-10 w-full max-w-3xl"
+          novalidate
+        >
+          <p class="sr-only" aria-live="polite">
+            <span id="cuestionario-contador">pregunta 1 de 7</span>
+          </p>
+
+          <!-- P1 -->
+          <fieldset class="pregunta" data-pregunta="movil" data-tipo="unica">
+            <legend class="mb-8">
+              <span
+                class="burbuja burbuja--azul burbuja--recibida !text-titulo !px-8 !py-4"
+                >¿Con qué móvil scrolleas?</span
+              >
+            </legend>
+            <div class="opciones">
+              <button
+                type="button"
+                class="glass glass--opcion"
+                data-valor="13"
+                aria-pressed="false"
+              >
+                📱 Compacto (hasta 6,1"): iPhone SE, 13 mini, 16e
+              </button>
+              <button
+                type="button"
+                class="glass glass--opcion"
+                data-valor="14.3"
+                aria-pressed="false"
+              >
+                📱 Estándar (6,1"–6,4"): iPhone 15/16/17, Galaxy S24/S25, Pixel
+                9
+              </button>
+              <button
+                type="button"
+                class="glass glass--opcion"
+                data-valor="15.5"
+                aria-pressed="false"
+              >
+                📱 Grande (6,5"–6,9"): Plus/Pro Max, Galaxy A55/A56/Ultra, Redmi
+                Note
+              </button>
+              <button
+                type="button"
+                class="glass glass--opcion"
+                data-valor="14.5"
+                aria-pressed="false"
+              >
+                🤷 Ni idea, el de siempre
+              </button>
+            </div>
+          </fieldset>
+
+          <!-- P2 -->
+          <fieldset
+            class="pregunta"
+            data-pregunta="apps"
+            data-tipo="multiple"
+            hidden
+          >
+            <legend class="mb-8">
+              <span
+                class="burbuja burbuja--azul burbuja--recibida !text-titulo !px-8 !py-4"
+                >¿En qué apps scrolleas más?</span
+              >
+            </legend>
+            <p class="nota mb-5">Marca todas las que uses a diario.</p>
+            <div class="opciones">
+              <button
+                type="button"
+                class="glass glass--opcion"
+                data-valor="1"
+                data-app="TikTok"
+                aria-pressed="false"
+              >
+                TikTok
+              </button>
+              <button
+                type="button"
+                class="glass glass--opcion"
+                data-valor="0.8"
+                data-app="Instagram"
+                aria-pressed="false"
+              >
+                Instagram (Reels y feed)
+              </button>
+              <button
+                type="button"
+                class="glass glass--opcion"
+                data-valor="1"
+                data-app="YouTube Shorts"
+                aria-pressed="false"
+              >
+                YouTube Shorts
+              </button>
+              <button
+                type="button"
+                class="glass glass--opcion"
+                data-valor="0.6"
+                data-app="X / Threads / Facebook"
+                aria-pressed="false"
+              >
+                X (Twitter), Threads o Facebook
+              </button>
+              <button
+                type="button"
+                class="glass glass--opcion"
+                data-valor="0.6"
+                data-app="Pinterest / Reddit"
+                aria-pressed="false"
+              >
+                Pinterest, Reddit u otras
+              </button>
+            </div>
+            <button type="button" class="glass mt-8" data-siguiente disabled>
+              Siguiente →
+            </button>
+          </fieldset>
+
+          <!-- P3 -->
+          <fieldset
+            class="pregunta"
+            data-pregunta="horas"
+            data-tipo="unica"
+            hidden
+          >
+            <legend class="mb-8">
+              <span
+                class="burbuja burbuja--azul burbuja--recibida !text-titulo !px-8 !py-4"
+                >¿Cuánto tiempo pasas al día en esas apps?</span
+              >
+            </legend>
+            <p class="nota mb-5">
+              Míralo en Tiempo de uso (iPhone) o Bienestar digital (Android).
+            </p>
+            <div class="opciones">
+              <button
+                type="button"
+                class="glass glass--opcion"
+                data-valor="0.25"
+                aria-pressed="false"
+              >
+                😇 Menos de 30 min
+              </button>
+              <button
+                type="button"
+                class="glass glass--opcion"
+                data-valor="0.75"
+                aria-pressed="false"
+              >
+                🙂 Entre 30 min y 1 h
+              </button>
+              <button
+                type="button"
+                class="glass glass--opcion"
+                data-valor="1.5"
+                aria-pressed="false"
+              >
+                😅 Entre 1 y 2 h
+              </button>
+              <button
+                type="button"
+                class="glass glass--opcion"
+                data-valor="3"
+                aria-pressed="false"
+              >
+                🫠 Entre 2 y 4 h
+              </button>
+              <button
+                type="button"
+                class="glass glass--opcion"
+                data-valor="5"
+                aria-pressed="false"
+              >
+                😵‍💫 Entre 4 y 6 h
+              </button>
+              <button
+                type="button"
+                class="glass glass--opcion"
+                data-valor="7"
+                aria-pressed="false"
+              >
+                💀 Más de 6 h (no te juzgamos)
+              </button>
+            </div>
+          </fieldset>
+
+          <!-- P4 -->
+          <fieldset
+            class="pregunta"
+            data-pregunta="segundos"
+            data-tipo="unica"
+            hidden
+          >
+            <legend class="mb-8">
+              <span
+                class="burbuja burbuja--azul burbuja--recibida !text-titulo !px-8 !py-4"
+                >¿Cuánto sueles quedarte en el mismo vídeo o post?</span
+              >
+            </legend>
+            <div class="opciones">
+              <button
+                type="button"
+                class="glass glass--opcion"
+                data-valor="2"
+                aria-pressed="false"
+              >
+                ⚡ Lo paso casi sin mirarlo (1–2 s)
+              </button>
+              <button
+                type="button"
+                class="glass glass--opcion"
+                data-valor="5"
+                aria-pressed="false"
+              >
+                👀 Le doy una oportunidad (unos 5 s)
+              </button>
+              <button
+                type="button"
+                class="glass glass--opcion"
+                data-valor="12"
+                aria-pressed="false"
+              >
+                🍿 Me quedo un rato (10–15 s)
+              </button>
+              <button
+                type="button"
+                class="glass glass--opcion"
+                data-valor="30"
+                aria-pressed="false"
+              >
+                🎬 Lo veo entero (30 s o más)
+              </button>
+            </div>
+          </fieldset>
+
+          <!-- P5 -->
+          <fieldset
+            class="pregunta"
+            data-pregunta="anos"
+            data-tipo="unica"
+            hidden
+          >
+            <legend class="mb-8">
+              <span
+                class="burbuja burbuja--azul burbuja--recibida !text-titulo !px-8 !py-4"
+                >¿Desde cuándo scrolleas?</span
+              >
+            </legend>
+            <p class="nota mb-5">
+              Cuenta desde tu primer móvil con redes sociales.
+            </p>
+            <div class="opciones">
+              <button
+                type="button"
+                class="glass glass--opcion"
+                data-valor="0.5"
+                aria-pressed="false"
+              >
+                Menos de 1 año
+              </button>
+              <button
+                type="button"
+                class="glass glass--opcion"
+                data-valor="2"
+                aria-pressed="false"
+              >
+                Entre 1 y 3 años
+              </button>
+              <button
+                type="button"
+                class="glass glass--opcion"
+                data-valor="4"
+                aria-pressed="false"
+              >
+                Entre 3 y 5 años
+              </button>
+              <button
+                type="button"
+                class="glass glass--opcion"
+                data-valor="7.5"
+                aria-pressed="false"
+              >
+                Entre 5 y 10 años
+              </button>
+              <button
+                type="button"
+                class="glass glass--opcion"
+                data-valor="12"
+                aria-pressed="false"
+              >
+                Más de 10 años (boomer del scroll)
+              </button>
+            </div>
+          </fieldset>
+
+          <!-- P6 (propuesta) -->
+          <fieldset
+            class="pregunta"
+            data-pregunta="semana"
+            data-tipo="unica"
+            hidden
+          >
+            <legend class="mb-8">
+              <span
+                class="burbuja burbuja--azul burbuja--recibida !text-titulo !px-8 !py-4"
+                >¿Cuántos días a la semana scrolleas?</span
+              >
+            </legend>
+            <div class="opciones">
+              <button
+                type="button"
+                class="glass glass--opcion"
+                data-valor="1"
+                aria-pressed="false"
+              >
+                ☕ Todos los días, como el café
+              </button>
+              <button
+                type="button"
+                class="glass glass--opcion"
+                data-valor="0.79"
+                aria-pressed="false"
+              >
+                📅 Casi todos (5–6 días)
+              </button>
+              <button
+                type="button"
+                class="glass glass--opcion"
+                data-valor="0.5"
+                aria-pressed="false"
+              >
+                🌱 Algunos (3–4 días)
+              </button>
+            </div>
+          </fieldset>
+
+          <!-- P7 (propuesta) -->
+          <fieldset
+            class="pregunta"
+            data-pregunta="antes"
+            data-tipo="unica"
+            hidden
+          >
+            <legend class="mb-8">
+              <span
+                class="burbuja burbuja--azul burbuja--recibida !text-titulo !px-8 !py-4"
+                >Comparado con cuando empezaste, ¿ahora scrolleas…</span
+              >
+            </legend>
+            <div class="opciones">
+              <button
+                type="button"
+                class="glass glass--opcion"
+                data-valor="0.6"
+                aria-pressed="false"
+              >
+                📈 Mucho más que antes
+              </button>
+              <button
+                type="button"
+                class="glass glass--opcion"
+                data-valor="1"
+                aria-pressed="false"
+              >
+                ➡️ Más o menos igual
+              </button>
+              <button
+                type="button"
+                class="glass glass--opcion"
+                data-valor="1.3"
+                aria-pressed="false"
+              >
+                📉 Menos que antes (enhorabuena)
+              </button>
+            </div>
+          </fieldset>
+
+          <div class="mt-10 flex items-center justify-between gap-4">
+            <button
+              type="button"
+              id="cuestionario-atras"
+              class="menu__link nota shrink-0 whitespace-nowrap"
+              hidden
+            >
+              ← atrás
+            </button>
+            <div
+              class="flex min-w-0 flex-1 justify-center gap-2 md:gap-3"
+              aria-hidden="true"
+              id="cuestionario-progreso"
+            ></div>
+          </div>
+        </form>
+        <span
+          class="deco right-[8%] top-[14%] hidden md:block"
+          style="--t: 6.5rem"
+          aria-hidden="true"
+          >👀</span
+        >
+        <span
+          class="deco left-[8%] bottom-[4%] w-[220px] hidden lg:block"
+          style="--r: -7deg; --d: 6s; --t: 9.5px"
+          aria-hidden="true"
+          ><img src="assets/img/niña.jpeg" alt="" />👀</span
+        >
+      </section>
+
+      <!-- 06 · PANTALLA DE CARGA -->
+      <section
+        id="carga"
+        class="noche relative grid min-h-svh place-items-center overflow-hidden px-5 py-28 text-center"
+        data-seccion="cuestionario"
+        hidden
+        aria-labelledby="carga-titulo"
+      >
+        <div class="relative z-10 flex flex-col items-center">
+          <h2 id="carga-titulo" class="titular">
+            Estamos calculando tus kilómetros…
+          </h2>
+          <div
+            class="barra-pista mt-8 w-[min(600px,85vw)]"
+            role="progressbar"
+            aria-label="Progreso del cálculo"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+            id="carga-barra"
+          >
+            <div class="barra-progreso" id="carga-progreso"></div>
+          </div>
+          <p class="nota mt-4" id="carga-mensaje" aria-live="polite">
+            sumando pulgares · restando dignidad
+          </p>
+        </div>
+
+        <div
+          class="alerta-ios absolute bottom-[8%] right-[5%] hidden rotate-[4deg] md:block"
+          aria-hidden="true"
+        >
+          <p class="px-6 pt-5 text-cuerpo font-medium">Límite de tiempo</p>
+          <p class="px-6 pb-4 pt-2 text-cuerpo">
+            Has llegado a tu límite de hoy. Hace cuatro horas.
+          </p>
+          <p class="border-t border-borde py-3 text-azul-scroll">
+            Ignorar, como siempre
+          </p>
+        </div>
+        <span
+          class="deco left-[28%] top-[16%] hidden md:block"
+          style="--r: -14deg"
+          aria-hidden="true"
+          >😂</span
+        >
+        <span
+          class="deco right-[28%] top-[14%] hidden md:block"
+          style="--r: 10deg"
+          aria-hidden="true"
+          >💯</span
+        >
+        <span
+          class="deco left-[22%] top-[38%] hidden md:block"
+          style="--r: 8deg; --t: 4.5rem"
+          aria-hidden="true"
+          >🤑</span
+        >
+        <span
+          class="deco right-[25%] top-[36%] hidden md:block"
+          style="--t: 4.5rem"
+          aria-hidden="true"
+          >💦</span
+        >
+      </section>
+
+      <!-- =====================================================
+         DESENLACE
+         ===================================================== -->
+
+      <!-- R1 · TU RESULTADO -->
+      <section
+        id="resultado"
+        class="noche relative overflow-hidden px-5 py-28 text-center md:px-[8vw]"
+        data-seccion="resultado"
+        hidden
+        aria-live="polite"
+      >
+        <p class="km-gigante mt-2"><span id="r-x">0</span>&nbsp;km</p>
+        <p class="cuerpo mx-auto mt-5 max-w-3xl">
+          Es lo que ha recorrido tu pulgar: unos
+          <strong><span id="r-d">0</span> metros al día</strong>, durante
+          <span class="r-n">0</span>.
+        </p>
+
+        <div
+          class="mt-20 flex flex-col items-center gap-20 md:flex-row md:justify-center md:gap-28"
+        >
+          <div
+            class="carne carne--grande text-left md:-rotate-3"
+            role="group"
+            aria-label="Tu carné de scroller"
+          >
+            <img src="assets/img/bed.jpeg" alt="" />
+            <div>
+              <p class="carne__titulo" id="r-nivel">Scroller</p>
+              <p>Since: <span id="r-desde">2020</span></p>
+              <p>Belongs to: YOU</p>
+              <p>Total: <span class="r-x-texto">0</span> km</p>
+              <div class="carne__barras"></div>
+            </div>
+          </div>
+        </div>
+
+        <span
+          class="deco left-[6%] top-[10%] hidden md:block"
+          style="--r: -8deg; --t: 7rem"
+          aria-hidden="true"
+          >💯</span
+        >
+        <span
+          class="deco right-[7%] top-[8%] hidden md:block"
+          style="--r: 10deg; --t: 6rem"
+          aria-hidden="true"
+          >😂</span
+        >
+        <span
+          class="deco right-[10%] top-[34%] w-[110px] hidden lg:block latido deco--like"
+          aria-hidden="true"
+          ><img src="assets/img/like.png" alt=""
+        /></span>
+      </section>
+
+      <section
+        id="mapa"
+        class="noche relative overflow-hidden px-5 py-28 md:px-[8vw]"
+        data-seccion="resultado"
+        hidden
+      >
+        <div class="mx-auto max-w-6xl">
+          <h2 class="titular max-w-4xl">
+            Con <span class="r-x-texto">0</span> km podrías haber ido
+            <span id="r-destino">…</span>. Sin levantar el dedo.
+          </h2>
+          <p class="cuerpo mt-6 max-w-3xl" id="r-siguiente"></p>
+          <p class="cuerpo mt-4 max-w-3xl">
+            A este ritmo (<span id="r-k">0</span> km al año), llegarías a la
+            Luna en el año <strong id="r-luna">…</strong>. Son 384.400 km<sup
+              ><a href="#f12">[12]</a></sup
+            >.
+          </p>
+
+          <!-- Globo 3D: el trazo desde Madrid depende del resultado (se pinta en main.js) -->
+          <figure class="mt-12">
+            <model-viewer
+              id="globo"
+              src="models/globo.glb"
+              alt="Globo terráqueo azul con un trazo que sale de Madrid y llega hasta donde ha llegado tu pulgar"
+              camera-controls
+              disable-zoom
+              disable-pan
+              interaction-prompt="none"
+              shadow-intensity="0"
+              field-of-view="30deg"
+              camera-target="0m 0m 0m"
+              camera-orbit="0deg 75deg 5.4m"
+              min-camera-orbit="auto 25deg 4.6m"
+              max-camera-orbit="auto 155deg 6m"
+              class="block h-[clamp(380px,85vw,680px)] w-full cursor-grab bg-transparent active:cursor-grabbing"
+              style="--poster-color: transparent; touch-action: pan-y"
+            >
+              <p
+                slot="progress-bar"
+                class="nota absolute inset-x-0 top-1/2 text-center"
+                id="globo-carga"
+              >
+                cargando el globo… <span id="globo-porcentaje">0 %</span>
+              </p>
+            </model-viewer>
+            <figcaption class="nota mt-2 text-center" id="globo-pie">
+              Arrástralo para girarlo.
+            </figcaption>
+          </figure>
+
+          <ol
+            class="escalera mt-12 grid gap-2"
+            id="escalera"
+            aria-label="Escalera de distancias desde Madrid"
+          ></ol>
+
+          <div class="mt-14 flex flex-col gap-4 sm:flex-row">
+            <button type="button" class="glass" id="compartir">
+              Compartir mi resultado ↗
+            </button>
+          </div>
+        </div>
+        <span
+          class="deco right-[6%] top-[8%] hidden md:block"
+          style="--r: -10deg; --t: 7rem"
+          aria-hidden="true"
+          >🌚</span
+        >
+      </section>
+
+      <!-- R2 · TÚ VS. EL MUNDO -->
+      <section
+        id="mundo"
+        class="noche relative overflow-hidden px-5 py-28 md:px-[8vw]"
+        data-seccion="resultado"
+        hidden
+      >
+        <div class="mx-auto max-w-6xl">
+          <h2 class="titular max-w-4xl" id="r-mundo-titular"></h2>
+          <p class="cuerpo mt-6 max-w-3xl">
+            La media mundial<sup><a href="#f8">[8]</a></sup> habría scrolleado
+            <strong><span id="r-m">0</span> km</strong> en tus
+            <span class="r-n">0</span>. Tú llevas
+            <strong><span class="r-x-texto">0</span> km</strong>.
+          </p>
+
+          <div class="barras mt-14 grid gap-6">
+            <div>
+              <p class="mb-2 flex justify-between font-medium">
+                <span>Tú</span><span><span class="r-x-texto">0</span> km</span>
+              </p>
+              <div class="barra-comparacion" id="barra-tu"></div>
+            </div>
+            <div>
+              <p class="mb-2 flex justify-between font-medium">
+                <span>Media mundial</span
+                ><span><span id="r-m2">0</span> km</span>
+              </p>
+              <div
+                class="barra-comparacion barra-comparacion--media"
+                id="barra-media"
+              ></div>
+            </div>
+          </div>
+        </div>
+        <span
+          class="deco right-[6%] top-[12%] hidden md:block"
+          style="--r: 8deg"
+          aria-hidden="true"
+          >🌍</span
+        >
+      </section>
+
+      <!-- R3 · TU PULGAR VS. TUS PIERNAS -->
+      <section
+        id="piernas"
+        class="noche relative overflow-hidden px-5 py-28 md:px-[8vw]"
+        data-seccion="resultado"
+        hidden
+      >
+        <div
+          class="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.2fr_1fr]"
+        >
+          <div>
+            <h2 class="titular">
+              En estos <span class="r-n">0</span> has andado unos
+              <span id="r-a">0</span> km. Tu pulgar,
+              <span class="r-x-texto">0</span>.
+            </h2>
+            <p class="cuerpo mt-6">
+              Una persona da 4.961 pasos al día<sup><a href="#f10">[10]</a></sup
+              >, unos 3,8 km<sup><a href="#f11">[11]</a></sup
+              >. Por cada 100 km de tus piernas, tu pulgar ha hecho
+              <strong><span id="r-q">0</span></strong
+              >.
+            </p>
+            <p class="cuerpo mt-8 font-medium" id="r-piernas-cierre"></p>
+          </div>
+          <div class="ventana">
+            <div class="ventana__barra"></div>
+            <div class="ventana__cuerpo grid gap-6">
+              <div>
+                <p class="mb-2 flex items-center justify-between">
+                  <span class="text-4xl" aria-hidden="true">🦵</span
+                  ><span class="nota">piernas · 100 km</span>
+                </p>
+                <div
+                  class="barra-comparacion barra-comparacion--media !h-8"
+                ></div>
+              </div>
+              <div>
+                <p class="mb-2 flex items-center justify-between">
+                  <span class="text-4xl" aria-hidden="true">👍</span
+                  ><span class="nota"
+                    >pulgar · <span class="r-q2">0</span> km</span
+                  >
+                </p>
+                <div class="barra-comparacion !h-8" id="barra-pulgar"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- R4 · TU PULGAR EN EL MAPA -->
+
+      <!-- CRÉDITOS -->
+      <section
+        id="creditos"
+        class="noche relative overflow-hidden px-5 py-28 md:px-[8vw]"
+        data-seccion="creditos"
+      >
+        <div class="mx-auto max-w-6xl">
+          <h2
+            class="text-center text-display font-medium leading-none tracking-[-.02em]"
+          >
+            créditos.
+          </h2>
+          <p class="cuerpo mx-auto mt-8 max-w-2xl text-center">
+            Hecho por Hugo, Ari, Nora y Álvaro.
+          </p>
+
+          <div class="mx-auto mt-16 max-w-3xl">
+            <h3 class="cuerpo mb-4 font-medium">fuentes de los datos</h3>
+            <ol class="fuentes grid gap-2 text-cuerpo leading-snug text-tinta">
+              <li id="f1">
+                [1] We Are Social y Meltwater, <em>Digital 2025</em> (datos de
+                2024), citado por
+                <a
+                  class="underline"
+                  href="https://www.telefonica.com/es/sala-comunicacion/blog/tiempo-dedicado-vida-digital/"
+                  target="_blank"
+                  rel="noopener"
+                  >Telefónica</a
+                >.
+              </li>
+              <li id="f2">
+                [2] IAB Spain, <em>Estudio de Redes Sociales 2025</em>, resumido
+                en
+                <a
+                  class="underline"
+                  href="https://marketing4ecommerce.net/estudio-redes-sociales-en-espana-2025/"
+                  target="_blank"
+                  rel="noopener"
+                  >marketing4ecommerce</a
+                >.
+              </li>
+              <li id="f3">
+                [3] Fundéu BBVA, encuesta sobre alternativas a «scroll» (2015):
+                <a
+                  class="underline"
+                  href="https://www.bbva.com/es/dirias-espanol-correcto-scroll/"
+                  target="_blank"
+                  rel="noopener"
+                  >bbva.com</a
+                >.
+              </li>
+              <li id="f4">
+                [4] Xataka Móvil, sobre Aza Raskin y el scroll infinito
+                (Humanized Reader, 2006):
+                <a
+                  class="underline"
+                  href="https://www.xatakamovil.com/movil-y-sociedad/aza-raskin-pionero-scroll-infinito-como-coger-cocaina-conductual-espolvorearla-toda-interfaz"
+                  target="_blank"
+                  rel="noopener"
+                  >xatakamovil.com</a
+                >.
+              </li>
+              <li id="f5">
+                [5] Business Insider, a partir de la entrevista de BBC Panorama
+                (2018).
+              </li>
+              <li id="f6">
+                [6] Ari Kesisoglu (Facebook), foro TopCEO18, recogido por
+                <a
+                  class="underline"
+                  href="https://www.arabnews.com/node/1283051"
+                  target="_blank"
+                  rel="noopener"
+                  >Arab News</a
+                >, 11 abr 2018.
+              </li>
+              <li id="f7">
+                [7] iSelect,
+                <a
+                  class="underline"
+                  href="https://www.iselect.com.au/health-insurance/insights/australias-scrolling-habits/"
+                  target="_blank"
+                  rel="noopener"
+                  ><em>Australia's scrolling habits</em></a
+                >
+                (encuesta a 1.006 personas).
+              </li>
+              <li id="f8">
+                [8] Sensor Tower, <em>State of Mobile 2026</em> (datos de 2025),
+                recogido por
+                <a
+                  class="underline"
+                  href="https://9to5mac.com/2026/01/21/sensor-towers-state-of-mobile-2026-tiktok-dominates-ai-apps-surge-games-lose-ground/"
+                  target="_blank"
+                  rel="noopener"
+                  >9to5Mac</a
+                >, 21 ene 2026.
+              </li>
+              <li id="f9">
+                [9] Oxford University Press,
+                <a
+                  class="underline"
+                  href="https://corp.oup.com/news/brain-rot-named-oxford-word-of-the-year-2024/"
+                  target="_blank"
+                  rel="noopener"
+                  >«Brain rot», Oxford Word of the Year 2024</a
+                >.
+              </li>
+              <li id="f10">
+                [10] Althoff, T. et al. (2017). «Large-scale physical activity
+                data reveal worldwide activity inequality». <em>Nature</em>,
+                547, 336-339:
+                <a
+                  class="underline"
+                  href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5774986"
+                  target="_blank"
+                  rel="noopener"
+                  >PMC5774986</a
+                >.
+              </li>
+              <li id="f11">
+                [11] University of Iowa, «Taking strides FAQs», citado por
+                <a
+                  class="underline"
+                  href="https://www.healthline.com/health/stride-length"
+                  target="_blank"
+                  rel="noopener"
+                  >Healthline</a
+                >
+                (paso medio ≈ 76 cm).
+              </li>
+              <li id="f12">
+                [12] Distancia media Tierra–Luna ≈ 384.400 km (NASA;
+                <a
+                  class="underline"
+                  href="https://www.space.com/14726-moon-average-distance-earth.html"
+                  target="_blank"
+                  rel="noopener"
+                  >Space.com</a
+                >).
+              </li>
+              <li id="f13">
+                [13] Altura oficial del Everest: 8.848,86 m (medición conjunta
+                China–Nepal, 2020).
+              </li>
+              <li id="f14">
+                [14] Circunferencia ecuatorial de la Tierra ≈ 40.075 km (NASA
+                Earth Fact Sheet).
+              </li>
+            </ol>
+            <p class="mt-12 text-center">
+              <a href="#inicio" class="glass">volver arriba ↑</a>
+            </p>
+          </div>
+        </div>
+        <span
+          class="deco left-[8%] top-[6%] hidden md:block"
+          style="--r: -10deg"
+          aria-hidden="true"
+          >😭</span
+        >
+        <span
+          class="deco right-[8%] top-[4%] w-[220px] hidden lg:block"
+          style="--r: 7deg; --d: 6s; --t: 9.5px"
+          aria-hidden="true"
+          ><img src="assets/img/exit.jpeg" alt=""
+        /></span>
+      </section>
+    </main>
+
+    <!-- Librerías JS -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+    <script src="https://unpkg.com/lenis@1.3.4/dist/lenis.min.js"></script>
+    <script src="js/main.js"></script>
+  </body>
 </html>
