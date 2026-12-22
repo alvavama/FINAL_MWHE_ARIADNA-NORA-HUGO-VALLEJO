@@ -97,7 +97,7 @@
             <span class="captcha__casilla" aria-hidden="true"></span>
             <span class="text-cuerpo font-medium">I'm a scroller</span>
           </button>
-          <span class="text-4xl" aria-hidden="true">👈🏽</span>
+          <span class="text-4xl" aria-hidden="true">📱</span>
         </div>
       </div>
     </div>
@@ -795,64 +795,36 @@
           <fieldset
             class="pregunta"
             data-pregunta="horas"
-            data-tipo="unica"
+            data-tipo="horas"
             hidden
           >
             <legend class="mb-8">
               <span class="burbuja burbuja--recibida burbuja--pregunta"
-                >¿Cuánto tiempo pasas al día en esas apps?</span
+                >¿Cuánto tiempo de pantalla tienes al día?</span
               >
             </legend>
-            <div class="opciones">
-              <button
-                type="button"
-                class="glass glass--opcion"
-                data-valor="0.25"
-                aria-pressed="false"
+            <div class="max-w-xl">
+              <label for="horas" class="sr-only">Horas de pantalla al día</label>
+              <output for="horas" id="horas-valor" class="km-gigante block"
+                >3 h</output
               >
-                😇 Menos de 30 min
-              </button>
-              <button
-                type="button"
-                class="glass glass--opcion"
-                data-valor="0.75"
-                aria-pressed="false"
-              >
-                🙂 Entre 30 min y 1 h
-              </button>
-              <button
-                type="button"
-                class="glass glass--opcion"
-                data-valor="1.5"
-                aria-pressed="false"
-              >
-                😅 Entre 1 y 2 h
-              </button>
-              <button
-                type="button"
-                class="glass glass--opcion"
-                data-valor="3"
-                aria-pressed="false"
-              >
-                🫠 Entre 2 y 4 h
-              </button>
-              <button
-                type="button"
-                class="glass glass--opcion"
-                data-valor="5"
-                aria-pressed="false"
-              >
-                😵‍💫 Entre 4 y 6 h
-              </button>
-              <button
-                type="button"
-                class="glass glass--opcion"
-                data-valor="7"
-                aria-pressed="false"
-              >
-                💀 Más de 6 h (no te juzgamos)
-              </button>
+              <input
+                id="horas"
+                class="deslizador mt-6 w-full accent-azul-scroll"
+                type="range"
+                min="0.5"
+                max="24"
+                step="0.5"
+                value="3"
+              />
+              <p class="nota mt-2 flex justify-between" aria-hidden="true">
+                <span>30 min</span><span>24 h</span>
+              </p>
+              <p id="horas-reaccion" class="reaccion mt-6" aria-live="polite"></p>
             </div>
+            <button type="button" class="glass mt-8" data-siguiente>
+              Siguiente →
+            </button>
           </fieldset>
 
           <fieldset
@@ -1440,8 +1412,8 @@
           <h2 class="titular max-w-4xl" id="r-mundo-titular"></h2>
           <p class="cuerpo mt-6 max-w-3xl">
             La media mundial<sup><a href="#f8">[8]</a></sup> habría scrolleado
-            <strong><span id="r-m">0</span> km</strong> en tus
-            <span class="r-n">0</span>. Tú llevas
+            <strong><span id="r-m">0</span> km</strong> en el mismo
+            tiempo. Tú llevas
             <strong><span class="r-x-texto">0</span> km</strong>.
           </p>
 
@@ -1483,7 +1455,7 @@
         >
           <div>
             <h2 class="titular">
-              En estos <span class="r-n">0</span> has andado unos
+              En ese tiempo has andado unos
               <span id="r-a">0</span> km. Tu pulgar,
               <span class="r-x-texto">0</span>.
             </h2>
@@ -1522,7 +1494,7 @@
         </div>
         <div class="mx-auto mt-20 flex max-w-6xl justify-center">
           <button type="button" class="glass" id="compartir">
-            Compartir mi resultado ↗
+            Compartir mi resultado →
           </button>
         </div>
       </section>

@@ -486,6 +486,41 @@ preguntas.forEach((fs, i) => {
   });
   siguiente?.addEventListener("click", () => avanzar(i));
 });
+// Cada reacción vale hasta ese número de horas; desde 12 h salta la alarma
+const REACCIONES = [
+  [1, "¿Seguro? Eso se tarda en desbloquear el móvil 😇"],
+  [3, "Normalito. Tu pulgar ni suda 🙂"],
+  [5, "Media jornada de pulgar 😅"],
+  [8, "Esto ya es un trabajo. Sin sueldo 🫠"],
+  [11.5, "Tu móvil te ve más que tu familia 💀"],
+  [15.5, "ALERTA: tu pulgar ha pedido la baja y ha montado un sindicato 💀"],
+  [19.5, "ALERTA MÁXIMA: la NASA quiere estudiar tu dedo 😵‍💫"],
+  [24, "YA NO MIRAS LA PANTALLA. ERES LA PANTALLA 🤡"],
+];
+const deslizador = $("#horas");
+
+function actualizarHoras() {
+  const horas = parseFloat(deslizador.value);
+  respuestas.horas = horas;
+  const texto = horas < 1 ? "30 min" : `${fmt(horas, horas % 1 ? 1 : 0)} h`;
+  $("#horas-valor").textContent = texto;
+  deslizador.setAttribute("aria-valuetext", texto);
+  const aviso = $("#horas-reaccion");
+  const frase = REACCIONES.find(([hasta]) => horas <= hasta)[1];
+  if (aviso.dataset.frase === frase) return;
+  aviso.dataset.frase = frase;
+  aviso.textContent = frase;
+  aviso.classList.toggle("reaccion--alarma", horas >= 12);
+  window.emojisApple(aviso);
+}
+deslizador.addEventListener("input", actualizarHoras);
+deslizador.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter") return;
+  e.preventDefault();
+  avanzar(preguntas.indexOf(deslizador.closest(".pregunta")));
+});
+actualizarHoras();
+
 atras.addEventListener(
   "click",
   () => paso > 0 && mostrarPregunta(paso - 1, -1)
@@ -575,7 +610,12 @@ function calcular(r) {
 const textoAnos = (N) =>
   N < 1 ? "unos meses" : N === 1 ? "1 año" : `${fmt(N, N % 1 ? 1 : 0)} años`;
 
+let calculando = false;
+
 function empezarCarga() {
+  // Evita que un doble clic calcule dos veces y deje el resultado oculto
+  if (calculando) return;
+  calculando = true;
   const carga = $("#carga");
   carga.hidden = false;
   document.body.classList.add("cargando");
@@ -594,6 +634,7 @@ function empezarCarga() {
       $("#carga-barra").setAttribute("aria-valuenow", Math.round(estado.p));
     },
     onComplete: () => {
+      calculando = false;
       document.body.classList.remove("cargando");
       mostrarResultado(calcular(respuestas));
     },
@@ -766,7 +807,11 @@ async function animarGlobo(viaje) {
   });
 }
 
+let animacionesResultado;
+
 function animarResultado(r) {
+  // Al recalcular, deshace las animaciones anteriores antes de crear otras
+  animacionesResultado?.revert();
   const Xr = Math.round(r.X);
   const cifra = $("#r-x");
   if (reduceMotion) {
@@ -787,40 +832,42 @@ function animarResultado(r) {
   gsap.set("#barra-pulgar", { width: `${Math.min(r.Q, 100)}%` });
   if (reduceMotion) return;
 
-  gsap.from("#resultado .carne", {
-    rotate: -25,
-    y: 120,
-    opacity: 0,
-    duration: 1,
-    ease: "back.out(1.4)",
-    scrollTrigger: {
-      trigger: "#resultado .carne",
-      start: "top 90%",
-      toggleActions: "play none none reverse",
-    },
-  });
+  animacionesResultado = gsap.context(() => {
+    gsap.from("#resultado .carne", {
+      rotate: -25,
+      y: 120,
+      opacity: 0,
+      duration: 1,
+      ease: "back.out(1.4)",
+      scrollTrigger: {
+        trigger: "#resultado .carne",
+        start: "top 90%",
+        toggleActions: "play none none reverse",
+      },
+    });
 
-  gsap.from("#barra-tu, #barra-media", {
-    scaleX: 0,
-    stagger: 0.2,
-    ease: "none",
-    scrollTrigger: {
-      trigger: "#mundo .barras",
-      start: "top 85%",
-      end: "top 40%",
-      scrub: 1,
-    },
-  });
-  gsap.from("#barra-pulgar, #piernas .barra-comparacion--media", {
-    scaleX: 0,
-    ease: "power2.out",
-    duration: 1,
-    stagger: 0.2,
-    scrollTrigger: {
-      trigger: "#piernas",
-      start: "top 60%",
-      toggleActions: "play none none reverse",
-    },
+    gsap.from("#barra-tu, #barra-media", {
+      scaleX: 0,
+      stagger: 0.2,
+      ease: "none",
+      scrollTrigger: {
+        trigger: "#mundo .barras",
+        start: "top 85%",
+        end: "top 40%",
+        scrub: 1,
+      },
+    });
+    gsap.from("#barra-pulgar, #piernas .barra-comparacion--media", {
+      scaleX: 0,
+      ease: "power2.out",
+      duration: 1,
+      stagger: 0.2,
+      scrollTrigger: {
+        trigger: "#piernas",
+        start: "top 60%",
+        toggleActions: "play none none reverse",
+      },
+    });
   });
 }
 
