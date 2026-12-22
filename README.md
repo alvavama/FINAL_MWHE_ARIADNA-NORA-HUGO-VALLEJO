@@ -13,7 +13,7 @@ Abre la carpeta en VS Code y lanza `index.html` con **Live Server** (el modelo 3
 - `js/main.js` · Lenis + GSAP ScrollTrigger, captcha de entrada, menú, cuestionario, cálculo y resultado.
 - `assets/img` · imágenes exportadas del Figma (gatos, like, carpeta, carné, copy/paste).
 - `assets/cursor` · cursores pixel (flecha, mano, reloj y reloj-noche para la carga en oscuro).
-- `models/globo.glb` · globo 3D generado por el equipo con `tools/generar_globo.js` (mapa Natural Earth, dominio público).
+- `models/globo-tierra.glb` · globo 3D generado por el equipo con `node tools/generar_globo.js tools/land50.json models --solo-tierra` (mapa Natural Earth, dominio público).
 
 ## Recorrido (arquitectura de la info)
 Entrada «I'm a scroller» → Hero → 01 Contexto → 02 Quiénes somos → 03 Cómo usar → 04 Datos de referencia
