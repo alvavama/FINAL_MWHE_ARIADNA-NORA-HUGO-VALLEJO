@@ -132,10 +132,25 @@ function confeti() {
   return tl;
 }
 
+// Modo oscuro: --noche va de 0 (claro) a 1 (oscuro) y tiñe el fondo; el menú cambia a mitad de camino
+const raiz = document.documentElement;
+const menuNoche = (p) => document.body.classList.toggle("es-noche", p > 0.5);
+function ponerNoche(p) {
+  raiz.style.setProperty("--noche", p);
+  menuNoche(p);
+}
+
 const mm = gsap.matchMedia();
 mm.add({ escritorio: "(min-width: 1024px)", movil: "(max-width: 1023px)", reducir: "(prefers-reduced-motion: reduce)" }, (ctx) => {
   const { escritorio, reducir } = ctx.conditions;
-  if (reducir) return;
+  if (reducir) {
+    // Sin animación: el modo oscuro cambia de golpe al llegar al cuestionario
+    ScrollTrigger.create({
+      trigger: "#cuestionario", start: "top 60%",
+      onEnter: () => ponerNoche(1), onLeaveBack: () => ponerNoche(0),
+    });
+    return;
+  }
 
   // Hero: el título se aleja con el scroll (scrub)
   gsap.to(".hero-titulo", {
@@ -187,6 +202,17 @@ mm.add({ escritorio: "(min-width: 1024px)", movil: "(max-width: 1023px)", reduci
     gsap.utils.toArray(".dato").forEach((d) =>
       gsap.from(d, { y: 60, opacity: 0, duration: 0.6, scrollTrigger: { trigger: d, start: "top 85%", toggleActions: "play none none reverse" } }));
   }
+
+  // Datos → cuestionario: el fondo se oscurece con el scroll (scrub) mientras se va el botón de los datos y aparece el formulario.
+  // Va después del pin de los datos para que ScrollTrigger cuente su espacio extra.
+  const tlNoche = gsap.timeline({
+    scrollTrigger: { trigger: "#cuestionario", start: "top 85%", end: "top 25%", scrub: true },
+    onUpdate: () => menuNoche(tlNoche.progress()),
+  });
+  tlNoche
+    .fromTo(raiz, { "--noche": 0 }, { "--noche": 1, duration: 1, ease: "sine.inOut" })
+    .to(".datos-cta", { opacity: 0, duration: 0.45, ease: "none" }, 0)
+    .from("#calculadora, #cuestionario .deco", { opacity: 0, duration: 0.6, ease: "none" }, 0.4);
 
   // Emojis: pequeño parallax en todas las secciones
   gsap.utils.toArray("section .deco").forEach((d) => {
