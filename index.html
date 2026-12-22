@@ -310,14 +310,14 @@
          ===================================================== -->
 
     <!-- 05 · CUESTIONARIO -->
-    <section id="cuestionario" class="noche relative grid min-h-svh place-items-center overflow-hidden px-5 py-28" data-seccion="cuestionario">
+    <section id="cuestionario" class="noche relative grid grid-cols-[minmax(0,1fr)] min-h-svh place-items-center overflow-hidden px-5 py-28" data-seccion="cuestionario">
       <form id="calculadora" class="relative z-10 w-full max-w-3xl" novalidate>
-        <p class="nota mb-6 text-center" aria-live="polite"><span id="cuestionario-contador">pregunta 1 de 7</span></p>
+        <p class="sr-only" aria-live="polite"><span id="cuestionario-contador">pregunta 1 de 7</span></p>
 
         <!-- P1 -->
         <fieldset class="pregunta" data-pregunta="movil" data-tipo="unica">
-          <legend class="mb-8"><span class="burbuja burbuja--azul !text-titulo !px-8 !py-4">¿Con qué móvil scrolleas?</span></legend>
-          <div class="grid gap-3">
+          <legend class="mb-8"><span class="burbuja burbuja--azul burbuja--recibida !text-titulo !px-8 !py-4">¿Con qué móvil scrolleas?</span></legend>
+          <div class="opciones">
             <button type="button" class="glass glass--opcion" data-valor="13" aria-pressed="false">📱 Compacto (hasta 6,1"): iPhone SE, 13 mini, 16e</button>
             <button type="button" class="glass glass--opcion" data-valor="14.3" aria-pressed="false">📱 Estándar (6,1"–6,4"): iPhone 15/16/17, Galaxy S24/S25, Pixel 9</button>
             <button type="button" class="glass glass--opcion" data-valor="15.5" aria-pressed="false">📱 Grande (6,5"–6,9"): Plus/Pro Max, Galaxy A55/A56/Ultra, Redmi Note</button>
@@ -327,23 +327,23 @@
 
         <!-- P2 -->
         <fieldset class="pregunta" data-pregunta="apps" data-tipo="multiple" hidden>
-          <legend class="mb-8"><span class="burbuja burbuja--azul !text-titulo !px-8 !py-4">¿En qué apps scrolleas más?</span></legend>
+          <legend class="mb-8"><span class="burbuja burbuja--azul burbuja--recibida !text-titulo !px-8 !py-4">¿En qué apps scrolleas más?</span></legend>
           <p class="nota mb-5">Marca todas las que uses a diario.</p>
-          <div class="grid gap-3 sm:grid-cols-2">
+          <div class="opciones">
             <button type="button" class="glass glass--opcion" data-valor="1" data-app="TikTok" aria-pressed="false">TikTok</button>
             <button type="button" class="glass glass--opcion" data-valor="0.8" data-app="Instagram" aria-pressed="false">Instagram (Reels y feed)</button>
             <button type="button" class="glass glass--opcion" data-valor="1" data-app="YouTube Shorts" aria-pressed="false">YouTube Shorts</button>
             <button type="button" class="glass glass--opcion" data-valor="0.6" data-app="X / Threads / Facebook" aria-pressed="false">X (Twitter), Threads o Facebook</button>
-            <button type="button" class="glass glass--opcion sm:col-span-2" data-valor="0.6" data-app="Pinterest / Reddit" aria-pressed="false">Pinterest, Reddit u otras</button>
+            <button type="button" class="glass glass--opcion" data-valor="0.6" data-app="Pinterest / Reddit" aria-pressed="false">Pinterest, Reddit u otras</button>
           </div>
           <button type="button" class="glass mt-8" data-siguiente disabled>Siguiente →</button>
         </fieldset>
 
         <!-- P3 -->
         <fieldset class="pregunta" data-pregunta="horas" data-tipo="unica" hidden>
-          <legend class="mb-8"><span class="burbuja burbuja--azul !text-titulo !px-8 !py-4">¿Cuánto tiempo pasas al día en esas apps?</span></legend>
+          <legend class="mb-8"><span class="burbuja burbuja--azul burbuja--recibida !text-titulo !px-8 !py-4">¿Cuánto tiempo pasas al día en esas apps?</span></legend>
           <p class="nota mb-5">Míralo en Tiempo de uso (iPhone) o Bienestar digital (Android).</p>
-          <div class="grid gap-3 sm:grid-cols-2">
+          <div class="opciones">
             <button type="button" class="glass glass--opcion" data-valor="0.25" aria-pressed="false">😇 Menos de 30 min</button>
             <button type="button" class="glass glass--opcion" data-valor="0.75" aria-pressed="false">🙂 Entre 30 min y 1 h</button>
             <button type="button" class="glass glass--opcion" data-valor="1.5" aria-pressed="false">😅 Entre 1 y 2 h</button>
@@ -355,8 +355,8 @@
 
         <!-- P4 -->
         <fieldset class="pregunta" data-pregunta="segundos" data-tipo="unica" hidden>
-          <legend class="mb-8"><span class="burbuja burbuja--azul !text-titulo !px-8 !py-4">¿Cuánto sueles quedarte en el mismo vídeo o post?</span></legend>
-          <div class="grid gap-3">
+          <legend class="mb-8"><span class="burbuja burbuja--azul burbuja--recibida !text-titulo !px-8 !py-4">¿Cuánto sueles quedarte en el mismo vídeo o post?</span></legend>
+          <div class="opciones">
             <button type="button" class="glass glass--opcion" data-valor="2" aria-pressed="false">⚡ Lo paso casi sin mirarlo (1–2 s)</button>
             <button type="button" class="glass glass--opcion" data-valor="5" aria-pressed="false">👀 Le doy una oportunidad (unos 5 s)</button>
             <button type="button" class="glass glass--opcion" data-valor="12" aria-pressed="false">🍿 Me quedo un rato (10–15 s)</button>
@@ -366,21 +366,21 @@
 
         <!-- P5 -->
         <fieldset class="pregunta" data-pregunta="anos" data-tipo="unica" hidden>
-          <legend class="mb-8"><span class="burbuja burbuja--azul !text-titulo !px-8 !py-4">¿Desde cuándo scrolleas?</span></legend>
+          <legend class="mb-8"><span class="burbuja burbuja--azul burbuja--recibida !text-titulo !px-8 !py-4">¿Desde cuándo scrolleas?</span></legend>
           <p class="nota mb-5">Cuenta desde tu primer móvil con redes sociales.</p>
-          <div class="grid gap-3 sm:grid-cols-2">
+          <div class="opciones">
             <button type="button" class="glass glass--opcion" data-valor="0.5" aria-pressed="false">Menos de 1 año</button>
             <button type="button" class="glass glass--opcion" data-valor="2" aria-pressed="false">Entre 1 y 3 años</button>
             <button type="button" class="glass glass--opcion" data-valor="4" aria-pressed="false">Entre 3 y 5 años</button>
             <button type="button" class="glass glass--opcion" data-valor="7.5" aria-pressed="false">Entre 5 y 10 años</button>
-            <button type="button" class="glass glass--opcion sm:col-span-2" data-valor="12" aria-pressed="false">Más de 10 años (boomer del scroll)</button>
+            <button type="button" class="glass glass--opcion" data-valor="12" aria-pressed="false">Más de 10 años (boomer del scroll)</button>
           </div>
         </fieldset>
 
         <!-- P6 (propuesta) -->
         <fieldset class="pregunta" data-pregunta="semana" data-tipo="unica" hidden>
-          <legend class="mb-8"><span class="burbuja burbuja--azul !text-titulo !px-8 !py-4">¿Cuántos días a la semana scrolleas?</span></legend>
-          <div class="grid gap-3">
+          <legend class="mb-8"><span class="burbuja burbuja--azul burbuja--recibida !text-titulo !px-8 !py-4">¿Cuántos días a la semana scrolleas?</span></legend>
+          <div class="opciones">
             <button type="button" class="glass glass--opcion" data-valor="1" aria-pressed="false">☕ Todos los días, como el café</button>
             <button type="button" class="glass glass--opcion" data-valor="0.79" aria-pressed="false">📅 Casi todos (5–6 días)</button>
             <button type="button" class="glass glass--opcion" data-valor="0.5" aria-pressed="false">🌱 Algunos (3–4 días)</button>
@@ -389,8 +389,8 @@
 
         <!-- P7 (propuesta) -->
         <fieldset class="pregunta" data-pregunta="antes" data-tipo="unica" hidden>
-          <legend class="mb-8"><span class="burbuja burbuja--azul !text-titulo !px-8 !py-4">Comparado con cuando empezaste, ¿ahora scrolleas…</span></legend>
-          <div class="grid gap-3">
+          <legend class="mb-8"><span class="burbuja burbuja--azul burbuja--recibida !text-titulo !px-8 !py-4">Comparado con cuando empezaste, ¿ahora scrolleas…</span></legend>
+          <div class="opciones">
             <button type="button" class="glass glass--opcion" data-valor="0.6" aria-pressed="false">📈 Mucho más que antes</button>
             <button type="button" class="glass glass--opcion" data-valor="1" aria-pressed="false">➡️ Más o menos igual</button>
             <button type="button" class="glass glass--opcion" data-valor="1.3" aria-pressed="false">📉 Menos que antes (enhorabuena)</button>
@@ -398,14 +398,13 @@
         </fieldset>
 
         <div class="mt-10 flex items-center justify-between gap-4">
-          <button type="button" id="cuestionario-atras" class="menu__link nota" hidden>← atrás</button>
-          <div class="mx-auto flex gap-3" aria-hidden="true" id="cuestionario-progreso"></div>
+          <button type="button" id="cuestionario-atras" class="menu__link nota shrink-0 whitespace-nowrap" hidden>← atrás</button>
+          <div class="flex min-w-0 flex-1 justify-center gap-2 md:gap-3" aria-hidden="true" id="cuestionario-progreso"></div>
         </div>
 
       </form>
 
       <span class="deco right-[8%] top-[14%] hidden md:block" style="--t:6.5rem" aria-hidden="true">👀</span>
-      <span class="deco left-[5%] bottom-[10%] w-[240px] hidden lg:block" aria-hidden="true"><img src="assets/img/gatos.png" alt=""></span>
     </section>
 
     <!-- 06 · PANTALLA DE CARGA -->

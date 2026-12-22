@@ -140,9 +140,10 @@
     border-color: var(--color-gris-niebla);
     box-shadow: 0 4px 14px rgb(0 0 0 / .06);
     font-size: var(--text-cuerpo);
-    text-align: left;
-    justify-content: flex-start;
-    width: 100%;
+    text-align: right;
+    justify-content: flex-end;
+    max-width: min(30rem, 88%);
+    text-wrap: balance;
   }
   .glass--opcion[aria-pressed="true"] {
     background:
@@ -179,6 +180,8 @@
   }
   .burbuja--azul { --bg: var(--color-azul-scroll); --fg: #fff; }
   .burbuja--azul::after { left: auto; right: -8px; transform: none; }
+  /* mensaje que te llega: el rabito vuelve a la izquierda */
+  .burbuja--recibida::after { left: -8px; right: auto; transform: scaleX(-1); }
 
   /* ---------- ventana estilo macOS ---------- */
   .ventana {
@@ -337,9 +340,13 @@
   }
 
   /* ---------- cuestionario ---------- */
+  .pregunta { min-width: 0; }
   .pregunta[hidden] { display: none; }
+  /* las opciones van a la derecha, como tus respuestas en un chat */
+  .opciones { display: flex; flex-direction: column; align-items: flex-end; gap: .75rem; }
+  .pregunta [data-siguiente] { display: flex; margin-left: auto; }
   .progreso-pregunta {
-    width: 40px;
+    flex: 0 1 40px; /* en móvil encogen para caber junto a «atrás» */
     height: 6px;
     border-radius: 3px;
     background: var(--color-gris-niebla);
