@@ -772,7 +772,11 @@ async function animarGlobo(viaje) {
   });
 }
 
+let animacionesResultado;
+
 function animarResultado(r) {
+  // Al recalcular, deshace las animaciones anteriores antes de crear otras
+  animacionesResultado?.revert();
   const Xr = Math.round(r.X);
   const cifra = $("#r-x");
   if (reduceMotion) {
@@ -793,40 +797,42 @@ function animarResultado(r) {
   gsap.set("#barra-pulgar", { width: `${Math.min(r.Q, 100)}%` });
   if (reduceMotion) return;
 
-  gsap.from("#resultado .carne", {
-    rotate: -25,
-    y: 120,
-    opacity: 0,
-    duration: 1,
-    ease: "back.out(1.4)",
-    scrollTrigger: {
-      trigger: "#resultado .carne",
-      start: "top 90%",
-      toggleActions: "play none none reverse",
-    },
-  });
+  animacionesResultado = gsap.context(() => {
+    gsap.from("#resultado .carne", {
+      rotate: -25,
+      y: 120,
+      opacity: 0,
+      duration: 1,
+      ease: "back.out(1.4)",
+      scrollTrigger: {
+        trigger: "#resultado .carne",
+        start: "top 90%",
+        toggleActions: "play none none reverse",
+      },
+    });
 
-  gsap.from("#barra-tu, #barra-media", {
-    scaleX: 0,
-    stagger: 0.2,
-    ease: "none",
-    scrollTrigger: {
-      trigger: "#mundo .barras",
-      start: "top 85%",
-      end: "top 40%",
-      scrub: 1,
-    },
-  });
-  gsap.from("#barra-pulgar, #piernas .barra-comparacion--media", {
-    scaleX: 0,
-    ease: "power2.out",
-    duration: 1,
-    stagger: 0.2,
-    scrollTrigger: {
-      trigger: "#piernas",
-      start: "top 60%",
-      toggleActions: "play none none reverse",
-    },
+    gsap.from("#barra-tu, #barra-media", {
+      scaleX: 0,
+      stagger: 0.2,
+      ease: "none",
+      scrollTrigger: {
+        trigger: "#mundo .barras",
+        start: "top 85%",
+        end: "top 40%",
+        scrub: 1,
+      },
+    });
+    gsap.from("#barra-pulgar, #piernas .barra-comparacion--media", {
+      scaleX: 0,
+      ease: "power2.out",
+      duration: 1,
+      stagger: 0.2,
+      scrollTrigger: {
+        trigger: "#piernas",
+        start: "top 60%",
+        toggleActions: "play none none reverse",
+      },
+    });
   });
 }
 
