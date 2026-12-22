@@ -1,8 +1,10 @@
 // Genera models/globo.glb (globo de hexágonos azules + rutas animadas desde Madrid) y models/rutas.json.
 // Uso: node tools/generar_globo.js tools/land50.json models
+//      node tools/generar_globo.js tools/land50.json models --solo-tierra   → models/globo-tierra.glb (sin rutas: el trazo lo dibuja js/ciudades.js)
 // Los mapas de tierra son Natural Earth 50m (dominio público).
 const fs = require('fs');
-const [, , entrada, carpeta = 'models'] = process.argv;
+const [, , entrada, carpeta = 'models', modo] = process.argv;
+const SOLO_TIERRA = modo === '--solo-tierra';
 const rad = Math.PI / 180;
 
 // ---- Rutas: una por escalón de distancia de la web (Madrid → ciudad). La última es la vuelta al mundo. ----
@@ -148,6 +150,19 @@ const malla = (nombre, g, material = 0) => {
 };
 const fijo = (nombre, g) => nodos.push({ name: nombre, mesh: malla(nombre, g) });
 fijo('base', esfera); fijo('dots', hexes);
+if (SOLO_TIERRA) {
+  // Solo el globo (mar + hexágonos de tierra), sin ciudades ni animaciones
+  const json = { asset: { version: '2.0', generator: 'generar_globo.js' }, extensionsUsed: ['KHR_materials_unlit'],
+    scene: 0, scenes: [{ nodes: nodos.map((_, i) => i) }], nodes: nodos, meshes: mallas, accessors: accs, bufferViews: vistas, buffers: [{ byteLength: off }],
+    materials: ['plano', 'doble'].map(name => ({ name, doubleSided: name === 'doble', pbrMetallicRoughness: { baseColorFactor: [1, 1, 1, 1], metallicFactor: 0, roughnessFactor: 1 }, extensions: { KHR_materials_unlit: {} } })) };
+  let j = Buffer.from(JSON.stringify(json)); j = Buffer.concat([j, Buffer.alloc((4 - j.length % 4) % 4, 0x20)]);
+  const bin = Buffer.concat(bufs);
+  const cab = Buffer.alloc(12); cab.write('glTF'); cab.writeUInt32LE(2, 4); cab.writeUInt32LE(12 + 8 + j.length + 8 + bin.length, 8);
+  const ch = (n, tipo) => { const h = Buffer.alloc(8); h.writeUInt32LE(n, 0); h.write(tipo, 4); return h; };
+  fs.writeFileSync(`${carpeta}/globo-tierra.glb`, Buffer.concat([cab, ch(j.length, 'JSON'), j, ch(bin.length, 'BIN\0'), bin]));
+  console.log(`globo-tierra.glb · hexágonos: ${puntos} · ${(fs.statSync(`${carpeta}/globo-tierra.glb`).size / 1048576).toFixed(2)} MB`);
+  process.exit(0);
+}
 fijo('ciudades', discos([MADRID, ...CIUDADES.map(c => [c.lon, c.lat])].map(([a, b]) => aVec(a, b)), paso * 0.5, AZUL_CIUDAD));
 fijo('madrid', discos([aVec(...MADRID)], paso * 1.1, AZUL_RUTA));
 const mBola = malla('bola', bola(AZUL_RUTA));
